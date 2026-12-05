@@ -8,7 +8,7 @@ const Body = z.object({ provider: z.enum(['gmail', 'outlook']), redirect_to: z.u
 
 /** Orígenes de la app a los que se permite volver (evita redirecciones abiertas). */
 function allowedOrigins(): string[] {
-  return (Deno.env.get('APP_ORIGINS') ?? 'http://localhost:3000')
+  return (Deno.env.get('APP_ORIGINS') ?? 'http://localhost:3000,https://jorgebm.github.io')
     .split(',')
     .map((s) => s.trim().replace(/\/$/, ''))
     .filter(Boolean)
@@ -20,7 +20,9 @@ serve('oauth-start', async (req) => {
   const parsed = Body.safeParse(await req.json().catch(() => null))
   if (!parsed.success) throw new HttpError(400, 'Petición no válida', 'bad_request')
   const { provider, redirect_to } = parsed.data
-  const origin = new URL(redirect_to).origin
+  const target = new URL(redirect_to)
+  const origin = target.origin
+  const back = `${origin}${target.pathname.replace(/\/+$/, '')}`
   if (!allowedOrigins().includes(origin)) {
     throw new HttpError(400, `Origen no permitido: ${origin}. Añádelo a APP_ORIGINS.`, 'bad_origin')
   }
@@ -37,7 +39,7 @@ serve('oauth-start', async (req) => {
     .lt('created_at', new Date(Date.now() - 15 * 60_000).toISOString())
   const { error } = await db
     .from('oauth_states')
-    .insert({ state, user_id: user.id, provider, redirect_to: origin })
+    .insert({ state, user_id: user.id, provider, redirect_to: back })
   if (error) throw new Error(error.message)
 
   return json({ url: url.replace('state=pending', `state=${state}`) })

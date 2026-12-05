@@ -1,5 +1,6 @@
 import { sb, unwrap } from '@/lib/supabase/client'
 import { invokeFunction } from '@/lib/supabase/functions'
+import { appUrl } from '@/lib/utils'
 import type { EmailAccount, MailProvider } from '@/lib/supabase/types'
 import type { SyncResult } from '../model/sync-summary'
 
@@ -14,7 +15,7 @@ export async function listAccounts(): Promise<EmailAccount[]> {
 export async function connectAccount(provider: MailProvider): Promise<void> {
   const { url } = await invokeFunction<{ url: string }>('oauth-start', {
     provider,
-    redirect_to: window.location.origin,
+    redirect_to: appUrl(),
   })
   window.location.assign(url)
 }
