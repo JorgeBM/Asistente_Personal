@@ -26,7 +26,13 @@ export function LoginScreen() {
 
         <div className="bg-surface border-border shadow-card rounded-xl border p-5">
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={sentTo ? 'sent' : 'form'} variants={fadeSlide} initial="initial" animate="animate" exit="exit">
+            <motion.div
+              key={sentTo ? 'sent' : 'form'}
+              variants={fadeSlide}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+            >
               {sentTo ? (
                 <LinkSent email={sentTo.email} kind={sentTo.kind} onBack={() => setSentTo(null)} />
               ) : (

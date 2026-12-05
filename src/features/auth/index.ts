@@ -1,2 +1,2 @@
 export { LoginScreen } from './components/LoginScreen'
-export { useSignOut, useUserEmail } from './hooks/useAuth'
+export { useSignOut, useUpdatePassword, useUserEmail } from './hooks/useAuth'

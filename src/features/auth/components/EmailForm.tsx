@@ -25,8 +25,7 @@ export function EmailForm({ onSent }: { onSent: (email: string, kind: 'magic' | 
     const parsed = emailSchema.safeParse(email.trim())
     if (!parsed.success) return setInvalid(parsed.error.issues[0].message)
     setInvalid(null)
-    if (!usePassword)
-      return magic.mutate(parsed.data, { onSuccess: () => onSent(parsed.data, 'magic') })
+    if (!usePassword) return magic.mutate(parsed.data, { onSuccess: () => onSent(parsed.data, 'magic') })
     pwd.mutate(
       { email: parsed.data, password, mode },
       { onSuccess: (needsConfirm) => needsConfirm && onSent(parsed.data, 'confirm') },
@@ -38,12 +37,21 @@ export function EmailForm({ onSent }: { onSent: (email: string, kind: 'magic' | 
       {enabledProviders.length > 0 && (
         <div className="space-y-2">
           {enabledProviders.map((p) => (
-            <Button key={p} type="button" variant="secondary" size="lg" className="w-full" disabled={busy} onClick={() => oauth.mutate(p)}>
+            <Button
+              key={p}
+              type="button"
+              variant="secondary"
+              size="lg"
+              className="w-full"
+              disabled={busy}
+              onClick={() => oauth.mutate(p)}
+            >
               {PROVIDER_LABEL[p]}
             </Button>
           ))}
           <div className="text-caption text-subtle-foreground flex items-center gap-3 pt-1">
-            <span className="bg-border h-px flex-1" /> o con tu correo <span className="bg-border h-px flex-1" />
+            <span className="bg-border h-px flex-1" /> o con tu correo{' '}
+            <span className="bg-border h-px flex-1" />
           </div>
         </div>
       )}
@@ -61,7 +69,7 @@ export function EmailForm({ onSent }: { onSent: (email: string, kind: 'magic' | 
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             aria-invalid={!!invalid}
-            className="h-11 pl-9 text-base md:text-body"
+            className="md:text-body h-11 pl-9 text-base"
           />
         </div>
       </label>
@@ -76,7 +84,7 @@ export function EmailForm({ onSent }: { onSent: (email: string, kind: 'magic' | 
               autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="h-11 pl-9 text-base md:text-body"
+              className="md:text-body h-11 pl-9 text-base"
             />
           </div>
         </label>
@@ -94,11 +102,19 @@ export function EmailForm({ onSent }: { onSent: (email: string, kind: 'magic' | 
       </Button>
 
       <div className="text-caption flex items-center justify-between gap-2">
-        <button type="button" className="text-muted-foreground hover:text-foreground rounded-sm" onClick={() => setUsePassword((v) => !v)}>
+        <button
+          type="button"
+          className="text-muted-foreground hover:text-foreground rounded-sm"
+          onClick={() => setUsePassword((v) => !v)}
+        >
           {usePassword ? 'Usar enlace por correo' : 'Usar contraseña'}
         </button>
         {usePassword && (
-          <button type="button" className="text-primary rounded-sm hover:underline" onClick={() => setMode((m) => (m === 'signin' ? 'signup' : 'signin'))}>
+          <button
+            type="button"
+            className="text-primary rounded-sm hover:underline"
+            onClick={() => setMode((m) => (m === 'signin' ? 'signup' : 'signin'))}
+          >
             {mode === 'signin' ? 'Crear cuenta' : 'Ya tengo cuenta'}
           </button>
         )}

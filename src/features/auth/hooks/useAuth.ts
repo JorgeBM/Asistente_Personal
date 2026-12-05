@@ -14,8 +14,18 @@ export const useMagicLink = () => useMutation({ mutationFn: (email: string) => a
 
 export const usePasswordAuth = () =>
   useMutation({
-    mutationFn: ({ email, password, mode }: { email: string; password: string; mode: 'signin' | 'signup' }) =>
-      mode === 'signin' ? api.signInWithPassword(email, password).then(() => false) : api.signUp(email, password),
+    mutationFn: ({
+      email,
+      password,
+      mode,
+    }: {
+      email: string
+      password: string
+      mode: 'signin' | 'signup'
+    }) =>
+      mode === 'signin'
+        ? api.signInWithPassword(email, password).then(() => false)
+        : api.signUp(email, password),
   })
 
 export const useOAuth = () => useMutation({ mutationFn: (p: Provider) => api.signInWithProvider(p) })
@@ -24,6 +34,14 @@ export function useSignOut() {
   return useMutation({
     mutationFn: api.signOut,
     onError: (e) => toast.error('No se pudo cerrar sesión', { description: (e as Error).message }),
+  })
+}
+
+export function useUpdatePassword() {
+  return useMutation({
+    mutationFn: api.updatePassword,
+    onSuccess: () => toast.success('Contraseña actualizada'),
+    onError: (e) => toast.error('No se pudo cambiar la contraseña', { description: (e as Error).message }),
   })
 }
 

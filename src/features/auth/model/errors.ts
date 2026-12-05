@@ -2,7 +2,10 @@
 const MESSAGES: [RegExp, string][] = [
   [/invalid login credentials/i, 'Correo o contraseña incorrectos'],
   [/email not confirmed/i, 'Confirma tu correo antes de entrar (revisa tu bandeja)'],
-  [/rate limit|too many requests|security purposes/i, 'Demasiados intentos: espera unos minutos y vuelve a probar'],
+  [
+    /rate limit|too many requests|security purposes/i,
+    'Demasiados intentos: espera unos minutos y vuelve a probar',
+  ],
   [/user already registered/i, 'Ya existe una cuenta con este correo: inicia sesión'],
   [/password should be at least (\d+)/i, 'La contraseña debe tener al menos $1 caracteres'],
   [/provider is not enabled|unsupported provider/i, 'Este proveedor aún no está activado en Supabase'],

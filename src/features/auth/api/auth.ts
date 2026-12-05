@@ -39,6 +39,11 @@ export async function signInWithProvider(provider: Provider) {
   fail(error)
 }
 
+export async function updatePassword(password: string) {
+  const { error } = await sb().auth.updateUser({ password })
+  fail(error)
+}
+
 export async function signOut() {
   const { error } = await sb().auth.signOut()
   fail(error)

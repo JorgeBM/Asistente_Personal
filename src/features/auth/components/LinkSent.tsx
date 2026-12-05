@@ -18,7 +18,9 @@ export function LinkSent({
       <div className="space-y-1.5">
         <h2 className="text-heading">Revisa tu correo</h2>
         <p className="text-small text-muted-foreground">
-          {kind === 'magic' ? 'Te hemos enviado un enlace de acceso a ' : 'Confirma tu cuenta con el enlace enviado a '}
+          {kind === 'magic'
+            ? 'Te hemos enviado un enlace de acceso a '
+            : 'Confirma tu cuenta con el enlace enviado a '}
           <span className="text-foreground font-medium break-all">{email}</span>. Ábrelo en este dispositivo.
         </p>
       </div>
