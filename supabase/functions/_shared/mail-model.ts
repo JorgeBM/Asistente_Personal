@@ -105,6 +105,9 @@ export function matchesGlob(value: string, pattern: string): boolean {
   return new RegExp(`^${re}$`).test(value.toLowerCase())
 }
 
+/** Avisos de plataformas educativas (Canvas): mensajes de profesores, entregas, anuncios. */
+export const isLmsSender = (from: string) => /@([a-z0-9-]+\.)*instructure\.com$/i.test(from)
+
 const SKIP_GMAIL_LABELS = [
   'SPAM',
   'TRASH',
@@ -123,7 +126,7 @@ export function shouldAnalyze(
 ): boolean {
   const from = item.fromAddress ?? ''
   if (!from || from === ownAddress.toLowerCase()) return false
-  if (/^(no-?reply|mailer-daemon|notifications?)@/i.test(from)) return false
+  if (/^(no-?reply|mailer-daemon|notifications?)@/i.test(from) && !isLmsSender(from)) return false
   if (prefs.ignored_senders.some((p) => matchesGlob(from, p))) return false
   const skip = new Set([...SKIP_GMAIL_LABELS, ...prefs.ignored_labels])
   return !item.labels.some((l) => skip.has(l))

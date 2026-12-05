@@ -88,3 +88,24 @@ describe('filtros', () => {
     expect(shouldAnalyze(item({ fromAddress: null }), prefs, 'yo@gmail.com')).toBe(false)
   })
 })
+
+describe('isLmsSender', () => {
+  const prefs = { ignored_senders: [], ignored_labels: [] }
+  it('deja pasar los avisos de Canvas aunque vengan de notifications@', () => {
+    expect(shouldAnalyze(item({ fromAddress: 'notifications@instructure.com' }), prefs, 'yo@gmail.com')).toBe(
+      true,
+    )
+    expect(
+      shouldAnalyze(item({ fromAddress: 'notifications@uni.instructure.com' }), prefs, 'yo@gmail.com'),
+    ).toBe(true)
+    expect(shouldAnalyze(item({ fromAddress: 'notifications@github.com' }), prefs, 'yo@gmail.com')).toBe(
+      false,
+    )
+  })
+  it('respeta los remitentes ignorados por el usuario', () => {
+    const p = { ignored_senders: ['*@instructure.com'], ignored_labels: [] }
+    expect(shouldAnalyze(item({ fromAddress: 'notifications@instructure.com' }), p, 'yo@gmail.com')).toBe(
+      false,
+    )
+  })
+})
