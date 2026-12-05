@@ -1,0 +1,40 @@
+# Publica la app web en GitHub Pages: https://jorgebm.github.io/asistente_personal/
+name: Desplegar web
+
+on:
+  push:
+    branches: [main, fase-4]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_BACKEND: supabase
+          # Valores públicos por diseño (la seguridad la da la RLS).
+          VITE_SUPABASE_URL: https://bjhtcpsyrjlfeprewdnt.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_zfWLYLqt1LbN4IWHNAx5tA_xByrg_Pf
+      # Publica dist/ en la rama gh-pages (GitHub Pages sirve esa rama).
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: dist
