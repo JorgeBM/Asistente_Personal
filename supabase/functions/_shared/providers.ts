@@ -20,7 +20,11 @@ const CONFIG: Record<Provider, ProviderConfig> = {
     clientIdVar: 'GOOGLE_CLIENT_ID',
     clientSecretVar: 'GOOGLE_CLIENT_SECRET',
     // offline + consent: garantiza refresh_token también al reconectar
-    extraAuthParams: { access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true' },
+    extraAuthParams: {
+      access_type: 'offline',
+      prompt: 'select_account consent',
+      include_granted_scopes: 'true',
+    },
   },
   outlook: {
     authUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
