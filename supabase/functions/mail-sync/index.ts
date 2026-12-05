@@ -1,36 +1,30 @@
 // Sincroniza correo: el usuario (botón / pull-to-refresh) o pg_cron (cabecera x-cron-secret).
+// Si la cuenta ya se está sincronizando, se omite (results vacío para ella).
 import { z } from 'npm:zod@4'
 import { adminClient, requireUser } from '../_shared/clients.ts'
 import { HttpError, json, serve } from '../_shared/http.ts'
-import { ACCOUNT_COLUMNS, syncAccount, type Account } from '../_shared/sync.ts'
+import { isCronRequest } from '../_shared/cron.ts'
+import { syncAccount, type Account } from '../_shared/sync.ts'
 
 const Body = z.object({ account_id: z.uuid().optional() }).default({})
 const CRON_BATCH = 20
 
-function isCron(req: Request): boolean {
-  const secret = Deno.env.get('CRON_SECRET')
-  const given = req.headers.get('x-cron-secret')
-  return !!secret && !!given && given === secret
-}
-
 serve('mail-sync', async (req) => {
   if (req.method !== 'POST') throw new HttpError(405, 'Método no permitido')
   const db = adminClient()
-  let query = db.from('email_accounts').select(ACCOUNT_COLUMNS).eq('status', 'active')
 
   const body = Body.safeParse(await req.json().catch(() => ({})))
   if (!body.success) throw new HttpError(400, 'Petición no válida', 'bad_request')
 
-  if (isCron(req)) {
-    // pg_cron (lote de cuentas) u oauth-callback (una cuenta recién conectada)
-    query = query.order('last_synced_at', { ascending: true, nullsFirst: true }).limit(CRON_BATCH)
-  } else {
-    const user = await requireUser(req)
-    query = query.eq('user_id', user.id)
-  }
-  if (body.data.account_id) query = query.eq('id', body.data.account_id)
+  // pg_cron (lote de cuentas) u oauth-callback (una cuenta recién conectada) vs. el propio usuario.
+  const userId = (await isCronRequest(req, db)) ? null : (await requireUser(req)).id
 
-  const { data: accounts, error } = await query
+  // Reserva atómica: una cuenta que ya se está sincronizando no se procesa dos veces.
+  const { data: accounts, error } = await db.rpc('claim_accounts_for_sync', {
+    p_user_id: userId,
+    p_account_id: body.data.account_id ?? null,
+    p_limit: CRON_BATCH,
+  })
   if (error) throw new Error(error.message)
 
   const results = []

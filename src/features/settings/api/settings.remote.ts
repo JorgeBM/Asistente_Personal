@@ -4,7 +4,6 @@ import type { Tables } from '@/lib/supabase/database.types'
 import type {
   AutoApproveRule,
   CalendarSource,
-  EmailAccount,
   Profile,
   Project,
 } from '@/lib/supabase/types'
@@ -48,15 +47,6 @@ export async function updateProfile(patch: Partial<Profile>): Promise<Profile> {
 export async function listProjects(): Promise<Project[]> {
   return unwrap<Project[]>(
     await sb().from('projects').select('*').is('deleted_at', null).order('sort_key'),
-  )
-}
-
-export async function listAccounts(): Promise<EmailAccount[]> {
-  return unwrap<EmailAccount[]>(
-    await sb()
-      .from('email_accounts')
-      .select('id, provider, email_address, status, last_synced_at')
-      .order('created_at'),
   )
 }
 

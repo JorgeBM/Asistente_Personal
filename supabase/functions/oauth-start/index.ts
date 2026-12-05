@@ -31,7 +31,10 @@ serve('oauth-start', async (req) => {
   ).join('')
 
   const db = adminClient()
-  await db.from('oauth_states').delete().lt('created_at', new Date(Date.now() - 15 * 60_000).toISOString())
+  await db
+    .from('oauth_states')
+    .delete()
+    .lt('created_at', new Date(Date.now() - 15 * 60_000).toISOString())
   const { error } = await db
     .from('oauth_states')
     .insert({ state, user_id: user.id, provider, redirect_to: origin })

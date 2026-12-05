@@ -2,7 +2,6 @@ export {
   useProfile,
   useProjects,
   useProjectMap,
-  useAccounts,
   useCalendarSources,
   useRules,
   useUpdateProfile,

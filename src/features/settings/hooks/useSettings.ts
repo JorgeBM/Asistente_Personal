@@ -6,7 +6,6 @@ import * as api from '../api/settings'
 
 export const useProfile = () => useQuery({ queryKey: qk.profile, queryFn: api.getProfile })
 export const useProjects = () => useQuery({ queryKey: qk.projects, queryFn: api.listProjects })
-export const useAccounts = () => useQuery({ queryKey: qk.accounts, queryFn: api.listAccounts })
 export const useCalendarSources = () =>
   useQuery({ queryKey: qk.calendarSources, queryFn: api.listCalendarSources })
 export const useRules = () => useQuery({ queryKey: qk.rules, queryFn: api.listRules })

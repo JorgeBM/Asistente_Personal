@@ -1,6 +1,7 @@
 // Retorno del consentimiento OAuth (lo abre el navegador; sin JWT de Supabase).
 // Intercambia el código, guarda el refresh token en Vault y vuelve a la app.
 import { adminClient } from '../_shared/clients.ts'
+import { cronSecret } from '../_shared/cron.ts'
 import { env, HttpError, serve } from '../_shared/http.ts'
 import { exchangeCode, fetchProfile, providerScopes, type Provider } from '../_shared/providers.ts'
 
@@ -65,11 +66,15 @@ serve('oauth-callback', async (req) => {
     }
 
     // Primera sincronización en segundo plano (vía mail-sync): las sugerencias llegan por Realtime.
-    const first = fetch(`${env('SUPABASE_URL')}/functions/v1/mail-sync`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-cron-secret': env('CRON_SECRET') },
-      body: JSON.stringify({ account_id: account.id }),
-    }).catch(() => undefined)
+    const first = cronSecret(db)
+      .then((secret) =>
+        fetch(`${env('SUPABASE_URL')}/functions/v1/mail-sync`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-cron-secret': secret },
+          body: JSON.stringify({ account_id: account.id }),
+        }),
+      )
+      .catch(() => undefined)
     if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(first)
 
     return back(origin, { mail_connected: provider })

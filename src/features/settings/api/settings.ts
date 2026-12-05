@@ -7,7 +7,6 @@ export const {
   getProfile,
   updateProfile,
   listProjects,
-  listAccounts,
   listCalendarSources,
   updateCalendarSource,
   listRules,

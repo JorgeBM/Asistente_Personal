@@ -1,5 +1,5 @@
 // Lógica pura de correo (sin red): parseo de cabeceras y cuerpos, filtros.
-// Se prueba con Vitest desde src/ (ver supabase/functions/_shared/*.test.ts).
+// Se prueba con Vitest (supabase/functions/tests/*.test.ts).
 
 /** Correo normalizado. `bodyText` vive solo en memoria: NUNCA se persiste. */
 export interface MailItem {
@@ -105,7 +105,15 @@ export function matchesGlob(value: string, pattern: string): boolean {
   return new RegExp(`^${re}$`).test(value.toLowerCase())
 }
 
-const SKIP_GMAIL_LABELS = ['SPAM', 'TRASH', 'SENT', 'DRAFT', 'CATEGORY_PROMOTIONS', 'CATEGORY_SOCIAL', 'CATEGORY_FORUMS']
+const SKIP_GMAIL_LABELS = [
+  'SPAM',
+  'TRASH',
+  'SENT',
+  'DRAFT',
+  'CATEGORY_PROMOTIONS',
+  'CATEGORY_SOCIAL',
+  'CATEGORY_FORUMS',
+]
 
 /** ¿Merece la pena analizar este correo? (filtros del usuario + ruido conocido) */
 export function shouldAnalyze(

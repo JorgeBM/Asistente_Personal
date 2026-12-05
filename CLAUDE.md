@@ -104,9 +104,12 @@ Un **único código web** compartido; las plataformas son envoltorios finos.
 │   ├── migrations/               # Migraciones versionadas (fuente real a partir de Fase 3)
 │   ├── functions/                # Edge Functions (Deno)
 │   │   ├── _shared/
+│   │   ├── oauth-start/
 │   │   ├── oauth-callback/
 │   │   ├── mail-sync/
-│   │   └── ai-extract-tasks/
+│   │   ├── ai-extract-tasks/
+│   │   ├── account-disconnect/
+│   │   └── tests/                # Vitest de la lógica pura de _shared/
 │   ├── tests/                    # pgTAP (RLS)
 │   └── seed.sql
 ├── src-tauri/                    # Proyecto Tauri v2 (Windows)
@@ -145,7 +148,8 @@ Un **único código web** compartido; las plataformas son envoltorios finos.
 - Tokens OAuth de Gmail/Outlook **jamás** llegan al cliente: se guardan cifrados en **Supabase Vault** y solo los leen Edge Functions con `service_role`.
 - El cuerpo completo de los correos **no se persiste**; solo metadatos mínimos + extracto usado por la IA.
 - Las respuestas de la IA se validan con Zod antes de insertarse; nunca se ejecuta contenido derivado de correos.
-- Secretos solo en variables de entorno de Edge Functions; nada sensible en `VITE_*`.
+- Secretos solo en variables de entorno de Edge Functions; nada sensible en `VITE_*`. Excepción: el secreto interno del cron (`mail_sync_cron_secret`) se genera y vive en Vault (ADR 0003).
+- Sincronización de correo: cada cuenta se reserva con `claim_accounts_for_sync` (sin procesamiento concurrente, ≤ 1 vez / 20 s).
 
 ### 4.3 IA
 - Toda llamada a LLM ocurre en **Edge Functions**, nunca en el cliente.

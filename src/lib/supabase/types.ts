@@ -115,6 +115,10 @@ export interface EmailAccount {
   email_address: string
   status: 'active' | 'needs_reauth' | 'paused' | 'revoked'
   last_synced_at: Timestamp | null
+  display_name: string | null
+  last_error: string | null
+  /** Remitentes que la IA no analiza (glob con '*', p. ej. '*@boletin.com'). */
+  ignored_senders: string[]
 }
 
 export interface CalendarSource {

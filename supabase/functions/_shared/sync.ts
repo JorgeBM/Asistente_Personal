@@ -16,9 +16,6 @@ export interface Account {
   ignored_labels: string[]
 }
 
-export const ACCOUNT_COLUMNS =
-  'id, user_id, provider, email_address, sync_cursor, ignored_senders, ignored_labels'
-
 export interface SyncSummary {
   account_id: string
   fetched: number
@@ -34,7 +31,8 @@ const AI_CONCURRENCY = 3
 async function accessTokenFor(db: SupabaseClient, account: Account): Promise<string> {
   const { data: refresh, error } = await db.rpc('get_account_refresh_token', { p_account_id: account.id })
   if (error) throw new Error(error.message)
-  if (!refresh) throw new HttpError(401, 'Falta el token de acceso: vuelve a conectar la cuenta', 'needs_reauth')
+  if (!refresh)
+    throw new HttpError(401, 'Falta el token de acceso: vuelve a conectar la cuenta', 'needs_reauth')
   const tokens = await refreshAccessToken(account.provider, refresh as string)
   // Microsoft (y a veces Google) rotan el refresh token.
   if (tokens.refresh_token && tokens.refresh_token !== refresh) {
@@ -45,7 +43,11 @@ async function accessTokenFor(db: SupabaseClient, account: Account): Promise<str
 
 async function extractContext(db: SupabaseClient, userId: string): Promise<ExtractContext> {
   const { data } = await db.from('profiles').select('timezone, display_name').eq('id', userId).single()
-  return { now: new Date(), timezone: data?.timezone ?? 'Europe/Madrid', userName: data?.display_name ?? null }
+  return {
+    now: new Date(),
+    timezone: data?.timezone ?? 'Europe/Madrid',
+    userName: data?.display_name ?? null,
+  }
 }
 
 /** Analiza con IA y guarda las sugerencias de un correo ya almacenado. */
@@ -169,6 +171,9 @@ export async function syncAccount(
       .from('email_accounts')
       .update({ last_error: summary.error, ...(reauth ? { status: 'needs_reauth' } : {}) })
       .eq('id', account.id)
+  } finally {
+    // Libera la reserva de claim_accounts_for_sync (si no, caduca sola a los 3 min).
+    await db.from('email_accounts').update({ sync_lease_until: null }).eq('id', account.id)
   }
   return summary
 }

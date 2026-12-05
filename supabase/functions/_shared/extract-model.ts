@@ -53,8 +53,7 @@ export function normalizeExtraction(raw: unknown): SuggestionRow[] {
       notes: t.notes ? truncate(t.notes, 2000) : null,
       suggested_due_at: due,
       suggested_estimate_minutes: t.estimate_minutes == null ? null : round5(t.estimate_minutes),
-      suggested_priority:
-        t.priority == null ? null : Math.min(3, Math.max(0, Math.round(t.priority))),
+      suggested_priority: t.priority == null ? null : Math.min(3, Math.max(0, Math.round(t.priority))),
       confidence: Math.round(Math.min(1, Math.max(0, t.confidence)) * 100) / 100,
       source_excerpt: t.source_excerpt ? truncate(t.source_excerpt, 300) : null,
     })
@@ -96,7 +95,8 @@ export function buildUserPrompt(
     `Asunto: ${mail.subject ?? '(sin asunto)'}`,
     `Recibido: ${mail.receivedAt}`,
     '',
-    mail.bodyText || '(sin cuerpo)',
+    // El correo no puede cerrar la etiqueta y colar texto fuera de los datos.
+    (mail.bodyText || '(sin cuerpo)').replace(/<\/?correo>/gi, ''),
     '</correo>',
   ]
     .filter((l) => l !== null)

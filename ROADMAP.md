@@ -78,6 +78,15 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho
 
 **Criterio de salida:** un correo real con una petición genera una sugerencia en la bandeja en < 2 min y se aprueba en 1 clic.
 
+
+**Hecho (pendiente de credenciales para la prueba con correo real):**
+- Edge Functions desplegadas: `oauth-start`, `oauth-callback`, `mail-sync`, `account-disconnect` (`ai-extract-tasks` escrita para reanálisis manual).
+- Refresh tokens en Vault (RPC solo `service_role`); `pg_cron` cada minuto con secreto en Vault; purga diaria.
+- Reserva por cuenta + límite de 20 s; cuerpo del correo solo en memoria; logs sin datos personales; defensa frente a prompt injection.
+- Ajustes: conectar / reconectar / desconectar (revocación en Google), sincronizar ahora, remitentes ignorados. Botón de sincronizar en la Bandeja.
+- Tests: pgTAP (funciones de servidor inaccesibles al cliente) y Vitest de la lógica pura de las Edge Functions. Ver ADR 0003.
+
+**Falta para cerrar la fase:** crear las apps OAuth y configurar los secretos (`ANTHROPIC_API_KEY`, `GOOGLE_CLIENT_ID/SECRET`, `MICROSOFT_CLIENT_ID/SECRET`, `APP_ORIGINS`), y verificar el criterio de salida con un correo real.
 ---
 
 ## Fase 5 — Compilación Windows y Android

@@ -15,10 +15,6 @@ export async function listProjects() {
   await latency()
   return clone(db.projects.filter((p) => !p.deleted_at))
 }
-export async function listAccounts() {
-  await latency()
-  return clone(db.accounts)
-}
 export async function listCalendarSources() {
   await latency()
   return clone(db.calendarSources)
