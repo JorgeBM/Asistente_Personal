@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(37);
+select plan(39);
 
 -- Filas afectadas por una sentencia (los CTE con UPDATE no se admiten en subconsultas)
 create function pg_temp.affected(q text) returns int language plpgsql as $f$
@@ -131,6 +131,10 @@ select throws_ok($$ select public.get_cron_secret() $$, '42501', null, 'Un usuar
 select throws_ok($$ select public.claim_accounts_for_sync() $$, '42501', null,
   'Un usuario no puede reservar cuentas para sincronizar');
 select throws_ok($$ select public.trigger_mail_sync() $$, '42501', null, 'Un usuario no puede disparar el cron');
+select throws_ok($$ select * from public.plan_review_candidates() $$, '42501', null,
+  'Un usuario no puede listar correos para la revisión con Claude');
+select throws_ok($$ select public.apply_plan_review(gen_random_uuid(), '[]'::jsonb) $$, '42501', null,
+  'Un usuario no puede aplicar revisiones de Claude');
 
 -- ---------- Anónimo ----------
 set local role anon;

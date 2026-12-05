@@ -314,6 +314,7 @@ export type Database = {
       email_messages: {
         Row: {
           account_id: string
+          ai_reviewed_at: string | null
           created_at: string
           from_address: string | null
           from_name: string | null
@@ -330,6 +331,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           account_id: string
+          ai_reviewed_at?: string | null
           created_at?: string
           from_address?: string | null
           from_name?: string | null
@@ -345,6 +347,7 @@ export type Database = {
         }
         Update: {
           account_id?: string
+          ai_reviewed_at?: string | null
           created_at?: string
           from_address?: string | null
           from_name?: string | null
@@ -796,6 +799,10 @@ export type Database = {
         Args: { p_suggestion_id: string }
         Returns: string
       }
+      apply_plan_review: {
+        Args: { p_email_message_id: string; p_tasks: Json }
+        Returns: number
+      }
       approve_ai_suggestion: {
         Args: {
           p_planned_date?: string
@@ -874,6 +881,18 @@ export type Database = {
         Returns: string
       }
       get_cron_secret: { Args: Record<PropertyKey, never>; Returns: string }
+      plan_review_candidates: {
+        Args: { p_hours?: number; p_limit?: number }
+        Returns: {
+          email_message_id: string
+          from_address: string
+          from_name: string
+          gmail_message_id: string
+          received_at: string
+          subject: string
+          timezone: string
+        }[]
+      }
       purge_non_actionable_emails: {
         Args: Record<PropertyKey, never>
         Returns: number

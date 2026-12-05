@@ -6,11 +6,11 @@ import { CalendarDays, CalendarPlus, Check, Clock, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Kbd } from '@/components/common/Kbd'
-import { AiBadge } from '@/components/common/AiBadge'
 import { SwipeableRow } from '@/components/common/SwipeableRow'
 import { categoryClasses } from '@/lib/ui/colors'
 import { fmt, formatDuration } from '@/lib/time'
 import { cn } from '@/lib/utils'
+import { SuggestionSource } from './SuggestionSource'
 import type { AiSuggestion, MailProvider, Project } from '@/lib/supabase/types'
 
 export type Decision = 'approve' | 'dismiss'
@@ -29,12 +29,6 @@ interface Props {
   onApproveBacklog: () => void
   onSchedule: () => void
   onDismiss: () => void
-}
-
-function confidenceTone(c: number) {
-  if (c >= 0.85) return 'text-success'
-  if (c >= 0.7) return 'text-info'
-  return 'text-warning'
 }
 
 /** Insignia del proveedor de correo (texto + color, nunca solo color). */
@@ -147,10 +141,7 @@ export const SuggestionCard = forwardRef<HTMLDivElement, Props>(function Suggest
             <h3 className={cn('flex-1', mobile ? 'text-body-mobile font-semibold' : 'text-heading')}>
               {s.title}
             </h3>
-            <AiBadge
-              label={`${Math.round(s.confidence * 100)}%`}
-              className={cn('mt-0.5 bg-transparent', confidenceTone(s.confidence))}
-            />
+            <SuggestionSource model={s.model} confidence={s.confidence} />
           </div>
 
           {/* Por qué: extracto del correo */}

@@ -1,6 +1,6 @@
 // Orquestación: token → correos nuevos → metadatos → IA → sugerencias (+ auto-aprobación).
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
-import { extractTasks, aiModel, type ExtractContext } from './extract.ts'
+import { extractTasks, type ExtractContext } from './extract.ts'
 import { HttpError } from './http.ts'
 import { fetchMessage, fetchNewMail, MAX_MESSAGES_PER_SYNC } from './mail.ts'
 import { shouldAnalyze, type MailItem } from './mail-model.ts'
@@ -58,13 +58,13 @@ async function analyze(
   mail: MailItem,
   ctx: ExtractContext,
 ): Promise<{ suggestions: number; autoApproved: number }> {
-  const rows = await extractTasks(mail, ctx)
+  const { rows, model } = await extractTasks(mail, ctx)
   let suggestions = 0
   let autoApproved = 0
   for (const row of rows) {
     const { data, error } = await db
       .from('ai_suggestions')
-      .insert({ ...row, user_id: account.user_id, email_message_id: messageId, model: aiModel() })
+      .insert({ ...row, user_id: account.user_id, email_message_id: messageId, model })
       .select('id')
       .single()
     if (error) {

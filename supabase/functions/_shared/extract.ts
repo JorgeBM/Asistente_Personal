@@ -10,6 +10,7 @@ import {
   type SuggestionRow,
 } from './extract-model.ts'
 import type { MailItem } from './mail-model.ts'
+import { extractWithRules, RULES_MODEL } from './rules-model.ts'
 
 /** Modelo configurable; por defecto el más reciente y capaz. */
 export const aiModel = () => Deno.env.get('AI_MODEL') ?? 'claude-opus-5-5'
@@ -31,8 +32,19 @@ export interface ExtractContext {
   userName: string | null
 }
 
-/** Devuelve las sugerencias validadas (posiblemente ninguna) para un correo. */
-export async function extractTasks(mail: MailItem, ctx: ExtractContext): Promise<SuggestionRow[]> {
+/** Sin ANTHROPIC_API_KEY se usa el extractor por reglas (gratuito, ADR 0004). */
+export const usingAi = () => !!Deno.env.get('ANTHROPIC_API_KEY')
+
+/** Devuelve las sugerencias validadas (posiblemente ninguna) y quién las generó. */
+export async function extractTasks(
+  mail: MailItem,
+  ctx: ExtractContext,
+): Promise<{ rows: SuggestionRow[]; model: string }> {
+  if (!usingAi()) return { rows: extractWithRules(mail, ctx), model: RULES_MODEL }
+  return { rows: await extractWithClaude(mail, ctx), model: aiModel() }
+}
+
+async function extractWithClaude(mail: MailItem, ctx: ExtractContext): Promise<SuggestionRow[]> {
   const response = await anthropic().messages.create({
     model: aiModel(),
     max_tokens: 16000,

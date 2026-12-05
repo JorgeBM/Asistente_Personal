@@ -156,6 +156,7 @@ Un **único código web** compartido; las plataformas son envoltorios finos.
 - Salida estructurada (JSON con esquema), con `confidence` (0–1) y `source_excerpt` para que el usuario entienda el porqué.
 - La IA **propone**, el usuario **decide**: nada entra en `tasks` sin aprobación explícita (salvo regla de auto-aprobación configurada por el usuario en el futuro).
 - Modelo por defecto: el modelo Claude más reciente y capaz disponible; configurable por variable de entorno.
+- Sin `ANTHROPIC_API_KEY` la extracción usa **reglas** (`reglas-v1`, gratuito) y una tarea programada de Claude las revisa cada hora solo vía `plan_review_candidates` / `apply_plan_review` (ADR 0004).
 
 ### 4.4 Plataformas
 - Detección de plataforma en `lib/platform` → `'windows' | 'android' | 'web'`.
