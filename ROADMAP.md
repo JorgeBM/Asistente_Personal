@@ -43,7 +43,7 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho
 
 ---
 
-## Fase 3 — Supabase + Realtime ◐ (pendiente de aprobación)
+## Fase 3 — Supabase + Realtime ☑
 
 **Objetivo:** datos reales sincronizados entre dispositivos.
 
@@ -64,7 +64,7 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho
 
 ---
 
-## Fase 4 — OAuth Gmail / Outlook + IA
+## Fase 4 — OAuth Gmail / Outlook + IA ◐
 
 **Objetivo:** convertir correos en sugerencias de tareas.
 
