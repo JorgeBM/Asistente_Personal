@@ -36,7 +36,7 @@ export function AccountSection() {
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             aria-label="Tu nombre (se usa en el saludo)"
             placeholder="Tu nombre"
-            className="h-8 border-transparent bg-transparent px-1 shadow-none hover:border-border focus-visible:border-border-strong"
+            className="hover:border-border focus-visible:border-border-strong h-8 border-transparent bg-transparent px-1 shadow-none"
           />
           <p className="text-caption text-muted-foreground truncate px-1">{email}</p>
         </div>

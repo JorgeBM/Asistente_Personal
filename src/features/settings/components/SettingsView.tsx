@@ -8,6 +8,7 @@ import type { ThemeMode } from '@/lib/supabase/types'
 import { useCalendarSources, useRules, useUpdateCalendarSource, useUpdateRule } from '../hooks/useSettings'
 import { AccountSection } from './AccountSection'
 import { CapacitySlider } from './CapacitySlider'
+import { backend } from '@/lib/supabase/client'
 import { DemoSection } from './DemoSection'
 import { MailAccountsSection } from './MailAccountsSection'
 import { SettingsRow as Row, SettingsSection as Section } from './SettingsSection'
@@ -120,7 +121,7 @@ export function SettingsView() {
             ))}
           </Section>
 
-          <DemoSection />
+          {backend !== 'supabase' && <DemoSection />}
         </div>
       </div>
     </div>

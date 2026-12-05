@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { ListTodo, CalendarDays, Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { TimeGrid, UnscheduledTray, useCalendarData } from '@/features/calendar'
-import { DemoDataCallout, useProfile } from '@/features/settings'
+import { WelcomeCallout, useProfile } from '@/features/settings'
 import { isDone, tasksForDay, useTasks } from '@/features/tasks'
 import { useSuggestions } from '@/features/ai-inbox'
 import { useIsMobile } from '@/lib/platform'
@@ -45,7 +45,7 @@ export function TodayDashboard() {
   const { selectedDate, theme, setTheme, setView } = useUi()
   const { data: profile } = useProfile()
   const { data: allTasks, isSuccess: tasksLoaded } = useTasks()
-  const callout = tasksLoaded && <DemoDataCallout hasTasks={(allTasks?.length ?? 0) > 0} />
+  const callout = tasksLoaded && <WelcomeCallout hasTasks={(allTasks?.length ?? 0) > 0} />
   const date = fromDateString(selectedDate)
   const today = isToday(date)
   const s = useDaySummary(selectedDate)

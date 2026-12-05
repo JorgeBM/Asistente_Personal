@@ -1,12 +1,7 @@
 import { sb, unwrap } from '@/lib/supabase/client'
 import { currentUserId } from '@/lib/supabase/session'
 import type { Tables } from '@/lib/supabase/database.types'
-import type {
-  AutoApproveRule,
-  CalendarSource,
-  Profile,
-  Project,
-} from '@/lib/supabase/types'
+import type { AutoApproveRule, CalendarSource, Profile, Project } from '@/lib/supabase/types'
 
 /** time de Postgres ('09:00:00') → 'HH:mm' del dominio. */
 export function toProfile(row: Tables<'profiles'>): Profile {
@@ -38,16 +33,12 @@ export async function getProfile(): Promise<Profile> {
 export async function updateProfile(patch: Partial<Profile>): Promise<Profile> {
   const { id: _id, ...rest } = patch
   return toProfile(
-    unwrap<Tables<'profiles'>>(
-      await sb().from('profiles').update(rest).eq('id', uid()).select().single(),
-    ),
+    unwrap<Tables<'profiles'>>(await sb().from('profiles').update(rest).eq('id', uid()).select().single()),
   )
 }
 
 export async function listProjects(): Promise<Project[]> {
-  return unwrap<Project[]>(
-    await sb().from('projects').select('*').is('deleted_at', null).order('sort_key'),
-  )
+  return unwrap<Project[]>(await sb().from('projects').select('*').is('deleted_at', null).order('sort_key'))
 }
 
 export async function listCalendarSources(): Promise<CalendarSource[]> {

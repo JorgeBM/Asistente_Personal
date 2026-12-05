@@ -85,6 +85,7 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho
 - Reserva por cuenta + límite de 20 s; cuerpo del correo solo en memoria; logs sin datos personales; defensa frente a prompt injection.
 - Ajustes: conectar / reconectar / desconectar (revocación en Google), sincronizar ahora, remitentes ignorados. Botón de sincronizar en la Bandeja.
 - Tests: pgTAP (funciones de servidor inaccesibles al cliente) y Vitest de la lógica pura de las Edge Functions. Ver ADR 0003.
+- App web publicada en GitHub Pages (ADR 0005); herramientas de demo solo en modo demo.
 - Modo gratuito (ADR 0004): extractor por reglas cuando no hay `ANTHROPIC_API_KEY` + tarea programada de Claude que revisa cada hora los correos de Gmail con el plan del usuario.
 
 **Falta para cerrar la fase:** crear las apps OAuth y configurar los secretos (`GOOGLE_CLIENT_ID/SECRET`, opcionales `ANTHROPIC_API_KEY`, `MICROSOFT_CLIENT_ID/SECRET`, `APP_ORIGINS`), añadir los conectores Gmail y Supabase a la tarea programada, y verificar el criterio de salida con un correo real.

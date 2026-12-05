@@ -9,5 +9,4 @@ export {
   useUpdateRule,
 } from './hooks/useSettings'
 export { SettingsView } from './components/SettingsView'
-export { useDemoActions } from './hooks/useSettings'
-export { DemoDataCallout } from './components/DemoDataCallout'
+export { WelcomeCallout } from './components/WelcomeCallout'
