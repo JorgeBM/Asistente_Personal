@@ -1,0 +1,103 @@
+# ROADMAP — Asistente Personal Inteligente
+
+Cada fase termina con una **revisión y aprobación explícita** antes de empezar la siguiente.
+Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho
+
+---
+
+## Fase 1 — Arquitectura y fundamentos ☑
+
+**Objetivo:** definir reglas, diseño y modelo de datos antes de escribir UI.
+
+- ☑ `CLAUDE.md`: stack, estructura de carpetas, reglas de arquitectura, sistema de diseño y normas UX.
+- ☑ `ROADMAP.md` (este documento).
+- ☑ Borrador del esquema en `supabase/schema.sql` (tablas, índices, RLS, triggers, Realtime).
+- ☑ Revisión y aprobación del usuario (recurrencia, subtareas, calendarios externos, retención y auto-aprobación incorporados al esquema).
+
+**Criterio de salida:** documentos aprobados; dudas de modelo de datos resueltas.
+
+---
+
+## Fase 2 — Prototipo visual con datos simulados ☑
+
+**Objetivo:** validar la experiencia completa sin backend.
+
+1. **Scaffolding**
+   - Vite + React + TS (strict) + pnpm, alias `@/`.
+   - Tailwind + tokens CSS del sistema de diseño (oscuro por defecto / claro).
+   - shadcn/ui inicial: Button, Input, Dialog, Sheet, Popover, Tooltip, DropdownMenu, Command, Toast (Sonner), Tabs, Badge, Skeleton.
+   - ESLint + Prettier + Vitest configurados.
+2. **Shells de layout**
+   - `DesktopShell`: 3 columnas colapsables y redimensionables, atajos `Ctrl+[ ] \`.
+   - `MobileShell`: bottom navigation (Hoy · Calendario · Plan · Bandeja IA) + FAB + bottom sheets.
+3. **Datos simulados** (`src/mocks/`) con la misma forma que los tipos del esquema, servidos por una capa `api/` falsa detrás de TanStack Query (para que en Fase 3 solo cambie la implementación).
+4. **Vistas**
+   - Hoy: lista diaria, completar, reordenar (dnd-kit sortable).
+   - Calendario: Día / Semana / Mes; drag & drop de tareas a franjas (snap 15 min), redimensionar bloques.
+   - Plan mensual: objetivos, hitos, heatmap de carga por día.
+   - Bandeja IA: tarjetas con extracto, confianza, aprobar/descartar (botón, teclado `A`/`D`, swipe en móvil), deshacer.
+   - Barra rápida `Ctrl+K` (navegar, crear, cambiar tema).
+5. **Pulido**: micro-interacciones Framer Motion, `prefers-reduced-motion`, estados vacíos, skeletons, accesibilidad de teclado.
+
+**Criterio de salida:** prototipo navegable en navegador (desktop y emulación móvil); usuario aprueba look & feel.
+
+---
+
+## Fase 3 — Supabase + Realtime ◐ (pendiente de aprobación)
+
+**Objetivo:** datos reales sincronizados entre dispositivos.
+
+1. ☑ Proyecto Supabase remoto (`asistente-personal`, eu-west-3) con migraciones versionadas en `supabase/migrations/`.
+2. ☑ Tests de RLS con pgTAP: 30 pruebas que pasan en local y en el proyecto remoto.
+3. ☑ Auth: magic link, contraseña y Google/Microsoft activables con `VITE_AUTH_PROVIDERS`.
+4. ☑ Tipos generados y capa real; el modo demo se conserva (ADR 0001).
+5. ☑ Mutaciones optimistas con rollback; fractional indexing.
+6. ☑ Realtime en 10 tablas con reconciliación por `updated_at`.
+7. ☑ Caché persistida, mutaciones en pausa sin red e indicador de sincronización (ADR 0002).
+8. ☑ Sincronización entre dos sesiones: mediana de 810 ms y máximo de 824 ms.
+
+**Pendientes conocidos:**
+- La UI muestra las horas en la zona del navegador, no en `profiles.timezone`.
+- La cola offline no sobrevive a una recarga sin conexión (Fase 5).
+
+**Criterio de salida:** CRUD completo con datos reales y sincronización verificada entre dos clientes.
+
+---
+
+## Fase 4 — OAuth Gmail / Outlook + IA
+
+**Objetivo:** convertir correos en sugerencias de tareas.
+
+1. Apps OAuth en Google Cloud (Gmail API, scope `gmail.readonly`) y Microsoft Entra ID (Graph, `Mail.Read`, `offline_access`).
+2. Edge Function `oauth-callback`: intercambio de código, almacenamiento de refresh tokens en **Supabase Vault**.
+3. Edge Function `mail-sync`: sincronización incremental (Gmail `historyId`, Graph `deltaLink`); programada con `pg_cron` + disparo manual (pull-to-refresh).
+4. Edge Function `ai-extract-tasks`: LLM con salida JSON validada (título, fecha límite, estimación, prioridad, confianza, extracto de origen); deduplicación por mensaje.
+5. Bandeja IA conectada: aprobar → crea `task` (vinculada al correo); descartar → guarda feedback para mejorar el prompt.
+6. Ajustes: conectar/desconectar cuentas, revocar tokens, filtros (remitentes/etiquetas ignorados).
+7. Revisión de seguridad y privacidad (no se persiste el cuerpo del correo; límites de tasa; logs sin datos personales).
+
+**Criterio de salida:** un correo real con una petición genera una sugerencia en la bandeja en < 2 min y se aprueba en 1 clic.
+
+---
+
+## Fase 5 — Compilación Windows y Android
+
+**Objetivo:** apps nativas instalables.
+
+**Windows (Tauri v2)**
+- Ventana sin decoración con barra de título propia; bandeja del sistema.
+- Atajo global para abrir la barra rápida; notificaciones nativas de recordatorios.
+- Deep link (`asistente://`) para el retorno de OAuth.
+- Instalador MSI/NSIS firmado; auto-actualización (plugin updater).
+
+**Android (Capacitor)**
+- Proyecto Android, iconos adaptativos, splash, barra de estado acorde al tema.
+- Hápticos en drag & drop y swipes; botón atrás del sistema integrado con sheets/navegación.
+- Notificaciones locales/push; deep links para OAuth (App Links).
+- Build AAB firmado; prueba en dispositivo real y en pantallas pequeñas (360 dp).
+
+**Transversal**
+- CI (GitHub Actions): lint, typecheck, tests, builds de Windows y Android.
+- Telemetría de errores sin datos personales; checklist de lanzamiento.
+
+**Criterio de salida:** instaladores funcionando en Windows 10/11 y Android 10+, sincronizados entre sí.

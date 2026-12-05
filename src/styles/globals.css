@@ -1,0 +1,240 @@
+/* ==========================================================================
+   Sistema de diseño — tokens (ver CLAUDE.md §5)
+   Los componentes SOLO usan tokens semánticos (bg-surface, text-muted-foreground…).
+   ========================================================================== */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------- Modo claro (opcional) ---------- */
+:root {
+  --background: #f7f7f8;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-overlay: #eeeff2;
+  --border: #e3e5e9;
+  --border-strong: #cdd1d7;
+  --foreground: #16181c;
+  --muted-foreground: #5c636e;
+  --subtle-foreground: #8a919b;
+  --primary: #4f5bd5;
+  --primary-foreground: #ffffff;
+  --ring: #4f5bd5;
+
+  --success: #16a36a;
+  --warning: #c27c0e;
+  --danger: #d93c3c;
+  --info: #1f7fc4;
+  --ai: #7a4fe0;
+
+  --load-0: var(--surface);
+  --load-1: #ddf5ea;
+  --load-2: #b4e8cf;
+  --load-3: #f8dfa6;
+  --load-4: #f6c1c1;
+
+  /* Categorías */
+  --cat-slate: #64748b;
+  --cat-blue: #3b82f6;
+  --cat-violet: #8b5cf6;
+  --cat-pink: #db2777;
+  --cat-red: #dc2626;
+  --cat-amber: #d97706;
+  --cat-green: #16a34a;
+  --cat-teal: #0d9488;
+
+  --shadow-popover: 0 8px 24px rgb(16 24 40 / 0.12), 0 1px 2px rgb(16 24 40 / 0.06);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.06);
+  color-scheme: light;
+}
+
+/* ---------- Modo oscuro "Pizarra" (por defecto) ---------- */
+.dark {
+  --background: #14161a;
+  --surface: #1a1d22;
+  --surface-raised: #21252b;
+  --surface-overlay: #2a2f36;
+  --border: #2c3138;
+  --border-strong: #3a4048;
+  --foreground: #e8eaed;
+  --muted-foreground: #9ba1a9;
+  --subtle-foreground: #6b727c;
+  --primary: #7c8cff;
+  --primary-foreground: #0f1115;
+  --ring: #7c8cff;
+
+  --success: #4ade9a;
+  --warning: #f5b54a;
+  --danger: #f27272;
+  --info: #5bb8f5;
+  --ai: #b48cff;
+
+  --load-0: var(--surface);
+  --load-1: #1e3a34;
+  --load-2: #2b5a4a;
+  --load-3: #6b5520;
+  --load-4: #6e2c2c;
+
+  --cat-slate: #8b97a8;
+  --cat-blue: #6aa2f8;
+  --cat-violet: #a78bfa;
+  --cat-pink: #f07ab4;
+  --cat-red: #f27272;
+  --cat-amber: #f5b54a;
+  --cat-green: #4ade9a;
+  --cat-teal: #4fd1c5;
+
+  --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.35);
+  --shadow-card: none;
+  color-scheme: dark;
+}
+
+@theme inline {
+  /* Colores semánticos */
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-ai: var(--ai);
+  --color-load-0: var(--load-0);
+  --color-load-1: var(--load-1);
+  --color-load-2: var(--load-2);
+  --color-load-3: var(--load-3);
+  --color-load-4: var(--load-4);
+  --color-cat-slate: var(--cat-slate);
+  --color-cat-blue: var(--cat-blue);
+  --color-cat-violet: var(--cat-violet);
+  --color-cat-pink: var(--cat-pink);
+  --color-cat-red: var(--cat-red);
+  --color-cat-amber: var(--cat-amber);
+  --color-cat-green: var(--cat-green);
+  --color-cat-teal: var(--cat-teal);
+
+  /* Alias que esperan los componentes shadcn/ui */
+  --color-card: var(--surface-raised);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface-raised);
+  --color-popover-foreground: var(--foreground);
+  --color-muted: var(--surface-overlay);
+  --color-accent: var(--surface-overlay);
+  --color-accent-foreground: var(--foreground);
+  --color-secondary: var(--surface-overlay);
+  --color-secondary-foreground: var(--foreground);
+  --color-destructive: var(--danger);
+  --color-input: var(--border-strong);
+
+  /* Tipografía */
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --text-display: 1.75rem;
+  --text-display--line-height: 2.125rem;
+  --text-display--font-weight: 600;
+  --text-display--letter-spacing: -0.01em;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-title--font-weight: 600;
+  --text-title--letter-spacing: -0.01em;
+  --text-heading: 0.9375rem;
+  --text-heading--line-height: 1.375rem;
+  --text-heading--font-weight: 600;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-body-mobile: 1rem;
+  --text-body-mobile--line-height: 1.5rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.125rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 0.875rem;
+
+  /* Radios */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  /* Sombras */
+  --shadow-popover: var(--shadow-popover);
+  --shadow-card: var(--shadow-card);
+
+  /* Curvas */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-body text-foreground antialiased;
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  :focus-visible {
+    @apply outline-ring outline-2 outline-offset-2;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+  /* Barras de desplazamiento discretas (Windows) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 100ms !important;
+    transition-duration: 100ms !important;
+  }
+}
+
+/* Cambio de tema fluido: solo durante el cambio, para no ralentizar el resto de interacciones */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition:
+    background-color 250ms ease,
+    border-color 250ms ease,
+    color 250ms ease,
+    fill 250ms ease,
+    stroke 250ms ease !important;
+}
