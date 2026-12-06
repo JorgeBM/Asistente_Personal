@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { qk, useOptimisticMutation } from '@/lib/query'
+import { qk, upsertRow, useOptimisticMutation } from '@/lib/query'
+import { bySortKey } from '@/lib/ordering'
+import { NOT_SYNCED } from '@/lib/supabase/types'
 import type { AutoApproveRule, CalendarSource, Profile, Project } from '@/lib/supabase/types'
 import * as api from '../api/settings'
 
@@ -55,4 +57,54 @@ export function useDemoActions() {
     onError: (e) => toast.error('No se pudo simular', { description: (e as Error).message }),
   })
   return { seed, simulate }
+}
+
+type ProjectInput = Pick<Project, 'id' | 'name' | 'color' | 'sort_key'>
+
+export const useCreateProject = () =>
+  useOptimisticMutation<ProjectInput, Project, Project[]>({
+    queryKey: qk.projects,
+    mutationFn: api.createProject,
+    apply: (l, p) => [
+      ...(l ?? []),
+      { ...p, icon: null, created_at: NOT_SYNCED, updated_at: NOT_SYNCED, deleted_at: null },
+    ],
+    reconcile: (l, row) => upsertRow(l, row),
+    errorMessage: 'No se pudo crear el proyecto',
+  })
+
+export const useUpdateProject = () =>
+  useOptimisticMutation<{ id: string; patch: Partial<Pick<Project, 'name' | 'color'>> }, Project, Project[]>({
+    queryKey: qk.projects,
+    mutationFn: ({ id, patch }) => api.updateProject(id, patch),
+    apply: (l, { id, patch }) => (l ?? []).map((p) => (p.id === id ? { ...p, ...patch } : p)),
+  })
+
+/** Borrado lógico con Deshacer (CLAUDE.md §5.6). Las tareas del proyecto se conservan sin color. */
+export function useDeleteProject() {
+  const qc = useQueryClient()
+  const remove = useOptimisticMutation<Project, void, Project[]>({
+    queryKey: qk.projects,
+    mutationFn: (p) => api.deleteProject(p.id),
+    apply: (l, p) => (l ?? []).filter((x) => x.id !== p.id),
+    errorMessage: 'No se pudo eliminar el proyecto',
+  })
+  // El toast se lanza ya: la fila se desmonta al quitarla y perdería el callback de mutate().
+  return (project: Project) => {
+    remove.mutate(project)
+    toast(`Proyecto «${project.name}» eliminado`, {
+      duration: 5000,
+      action: {
+        label: 'Deshacer',
+        onClick: () => {
+          qc.setQueryData<Project[]>(qk.projects, (l) =>
+            [...(l ?? []).filter((x) => x.id !== project.id), project].sort(bySortKey),
+          )
+          api
+            .deleteProject(project.id, true)
+            .catch(() => void qc.invalidateQueries({ queryKey: qk.projects }))
+        },
+      },
+    })
+  }
 }

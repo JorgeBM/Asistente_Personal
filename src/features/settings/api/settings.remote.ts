@@ -41,6 +41,31 @@ export async function listProjects(): Promise<Project[]> {
   return unwrap<Project[]>(await sb().from('projects').select('*').is('deleted_at', null).order('sort_key'))
 }
 
+export async function createProject(
+  p: Pick<Project, 'id' | 'name' | 'color' | 'sort_key'>,
+): Promise<Project> {
+  return unwrap<Project>(await sb().from('projects').insert(p).select().single())
+}
+
+export async function updateProject(
+  id: string,
+  patch: Partial<Pick<Project, 'name' | 'color'>>,
+): Promise<Project> {
+  return unwrap<Project>(await sb().from('projects').update(patch).eq('id', id).select().single())
+}
+
+/** Borrado lógico (se propaga por Realtime). `restore` lo deshace. */
+export async function deleteProject(id: string, restore = false): Promise<void> {
+  unwrap(
+    await sb()
+      .from('projects')
+      .update({ deleted_at: restore ? null : new Date().toISOString() })
+      .eq('id', id)
+      .select('id')
+      .single(),
+  )
+}
+
 export async function listCalendarSources(): Promise<CalendarSource[]> {
   return unwrap<CalendarSource[]>(
     await sb()

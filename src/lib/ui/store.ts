@@ -6,6 +6,8 @@ import type { ThemeMode } from '@/lib/supabase/types'
 
 export type View = 'today' | 'calendar' | 'plan' | 'inbox' | 'settings'
 export type CalendarMode = 'day' | 'week' | 'month'
+export const ACCENTS = ['indigo', 'blue', 'teal', 'green', 'amber', 'pink'] as const
+export type Accent = (typeof ACCENTS)[number]
 export type RightTab = 'today' | 'inbox'
 
 export const SIDEBAR_WIDTH = 240
@@ -15,6 +17,7 @@ export const RIGHT_MAX = 400
 
 interface UiState {
   theme: ThemeMode
+  accent: Accent
   view: View
   calendarMode: CalendarMode
   /** Día de referencia de calendario y "Hoy" ('yyyy-MM-dd') */
@@ -28,6 +31,7 @@ interface UiState {
   shortcutsOpen: boolean
 
   setTheme: (t: ThemeMode) => void
+  setAccent: (a: Accent) => void
   setView: (v: View) => void
   setCalendarMode: (m: CalendarMode) => void
   setSelectedDate: (d: string) => void
@@ -46,6 +50,7 @@ export const useUi = create<UiState>()(
   persist(
     (set, get) => ({
       theme: 'dark',
+      accent: 'indigo',
       view: 'today', // "Hoy" es la vista principal en ambas plataformas
       calendarMode: 'week',
       selectedDate: toDateString(new Date()),
@@ -58,6 +63,7 @@ export const useUi = create<UiState>()(
       shortcutsOpen: false,
 
       setTheme: (theme) => set({ theme }),
+      setAccent: (accent) => set({ accent }),
       setView: (view) => set({ view }),
       setCalendarMode: (calendarMode) => set({ calendarMode, view: 'calendar' }),
       setSelectedDate: (selectedDate) => set({ selectedDate }),
@@ -83,6 +89,7 @@ export const useUi = create<UiState>()(
       // La fecha y los modales no se persisten: siempre se abre en "hoy"
       partialize: ({
         theme,
+        accent,
         view,
         calendarMode,
         sidebarCollapsed,
@@ -91,6 +98,7 @@ export const useUi = create<UiState>()(
         rightTab,
       }) => ({
         theme,
+        accent,
         view,
         calendarMode,
         sidebarCollapsed,

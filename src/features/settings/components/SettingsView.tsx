@@ -6,6 +6,8 @@ import { categoryClasses } from '@/lib/ui/colors'
 import { cn } from '@/lib/utils'
 import type { ThemeMode } from '@/lib/supabase/types'
 import { useCalendarSources, useRules, useUpdateCalendarSource, useUpdateRule } from '../hooks/useSettings'
+import { AccentPicker } from './AccentPicker'
+import { ProjectsSection } from './ProjectsSection'
 import { AccountSection } from './AccountSection'
 import { CapacitySlider } from './CapacitySlider'
 import { backend } from '@/lib/supabase/client'
@@ -59,6 +61,7 @@ export function SettingsView() {
                 </button>
               ))}
             </div>
+            <AccentPicker />
           </Section>
 
           <Section
@@ -67,6 +70,8 @@ export function SettingsView() {
           >
             <CapacitySlider />
           </Section>
+
+          <ProjectsSection />
 
           <MailAccountsSection />
 

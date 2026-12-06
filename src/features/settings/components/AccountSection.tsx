@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useSignOut, useUserEmail } from '@/features/auth'
 import { useProfile, useUpdateProfile } from '../hooks/useSettings'
+import { AvatarPicker } from './AvatarPicker'
 import { PasswordRow } from './PasswordRow'
 import { SettingsRow, SettingsSection } from './SettingsSection'
 
@@ -30,9 +31,7 @@ export function AccountSection() {
   return (
     <SettingsSection title="Cuenta" description="Tu nombre aparece en el saludo de Hoy.">
       <SettingsRow>
-        <span className="bg-primary/15 text-primary text-heading flex size-9 shrink-0 items-center justify-center rounded-full">
-          {(current || email).charAt(0).toUpperCase()}
-        </span>
+        <AvatarPicker fallbackName={email} />
         {editing ? (
           <form
             className="flex min-w-0 flex-1 items-center gap-2"
