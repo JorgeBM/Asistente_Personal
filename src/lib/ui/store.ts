@@ -27,6 +27,8 @@ interface UiState {
   focusMode: boolean
   rightWidth: number
   rightTab: RightTab
+  /** Día ('yyyy-MM-dd') en que se cerró el resumen diario por última vez */
+  briefingSeenOn: string | null
   commandOpen: boolean
   shortcutsOpen: boolean
 
@@ -42,6 +44,7 @@ interface UiState {
   toggleFocus: () => void
   setRightWidth: (w: number) => void
   setRightTab: (t: RightTab) => void
+  setBriefingSeenOn: (d: string | null) => void
   setCommandOpen: (o: boolean) => void
   setShortcutsOpen: (o: boolean) => void
 }
@@ -59,6 +62,7 @@ export const useUi = create<UiState>()(
       focusMode: false,
       rightWidth: 360,
       rightTab: 'today',
+      briefingSeenOn: null,
       commandOpen: false,
       shortcutsOpen: false,
 
@@ -81,6 +85,7 @@ export const useUi = create<UiState>()(
       toggleFocus: () => set((s) => ({ focusMode: !s.focusMode })),
       setRightWidth: (w) => set({ rightWidth: Math.min(RIGHT_MAX, Math.max(RIGHT_MIN, w)) }),
       setRightTab: (rightTab) => set({ rightTab, rightCollapsed: false, focusMode: false }),
+      setBriefingSeenOn: (briefingSeenOn) => set({ briefingSeenOn }),
       setCommandOpen: (commandOpen) => set({ commandOpen }),
       setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
     }),
@@ -96,6 +101,7 @@ export const useUi = create<UiState>()(
         rightCollapsed,
         rightWidth,
         rightTab,
+        briefingSeenOn,
       }) => ({
         theme,
         accent,
@@ -105,6 +111,7 @@ export const useUi = create<UiState>()(
         rightCollapsed,
         rightWidth,
         rightTab,
+        briefingSeenOn,
       }),
     },
   ),
