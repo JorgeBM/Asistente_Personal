@@ -8,3 +8,7 @@ export const appUrl = () => new URL(import.meta.env.BASE_URL, window.location.or
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
+
+/** URL pública de la versión web (GitHub Pages): destino de vuelta de OAuth en las apps nativas. */
+export const PUBLIC_WEB_URL: string =
+  import.meta.env.VITE_PUBLIC_WEB_URL ?? 'https://jorgebm.github.io/Asistente_Personal/'

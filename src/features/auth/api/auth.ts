@@ -1,10 +1,11 @@
 import type { Provider } from '@supabase/supabase-js'
 import { sb } from '@/lib/supabase/client'
-import { appUrl } from '@/lib/utils'
+import { isNative } from '@/lib/platform'
+import { appUrl, PUBLIC_WEB_URL } from '@/lib/utils'
 import { authErrorMessage } from '../model/errors'
 
 /** Vuelta a la app tras el enlace del correo / OAuth (debe estar en las Redirect URLs de Supabase). */
-const redirectTo = appUrl
+const redirectTo = () => (isNative() ? PUBLIC_WEB_URL : appUrl())
 
 const fail = (e: { message: string } | null) => {
   if (e) throw new Error(authErrorMessage(e.message))

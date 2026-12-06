@@ -112,3 +112,5 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho
 - Telemetría de errores sin datos personales; checklist de lanzamiento.
 
 **Criterio de salida:** instaladores funcionando en Windows 10/11 y Android 10+, sincronizados entre sí.
+
+**Adelantado (ADR 0006):** proyectos Capacitor 8 y Tauri v2, iconos, OAuth por navegador del sistema y workflow `apps.yml` que publica `Asistente.apk` y `Asistente-Instalador.exe` en la release `descargas`. Sin firmar; el resto de la fase sigue pendiente.

@@ -1,3 +1,4 @@
+import { isNative, onAppResume } from '@/lib/platform'
 import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -57,6 +58,11 @@ export const useUpdateIgnoredSenders = () =>
 /** Muestra el resultado al volver de Google / Microsoft y limpia la URL. */
 export function useOAuthReturn() {
   const qc = useQueryClient()
+  // Apps nativas: la conexión termina en el navegador del sistema; al volver, se refresca.
+  useEffect(() => {
+    if (!isNative()) return
+    return onAppResume(() => void qc.invalidateQueries({ queryKey: qk.accounts }))
+  }, [qc])
   useEffect(() => {
     const result = parseOAuthReturn(window.location.search)
     if (!result) return

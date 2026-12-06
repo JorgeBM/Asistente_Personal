@@ -109,7 +109,7 @@ export function TaskRow({
         </div>
 
         {!isSubtask && (
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-caption text-muted-foreground tabular [&>*]:shrink-0 [&>*]:whitespace-nowrap">
+          <div className="text-caption text-muted-foreground tabular flex flex-wrap items-center gap-x-2.5 gap-y-0.5 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
             {task.priority > 0 &&
               (() => {
                 const pm = priorityMeta(task.priority)

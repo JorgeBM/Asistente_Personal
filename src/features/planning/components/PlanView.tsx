@@ -119,7 +119,7 @@ export function PlanView() {
               Capacidad diaria: {formatDuration(capacity)}. Se cuentan bloques del calendario, eventos
               importados y la estimación de tareas planificadas sin hora.
             </p>
-            <h2 className="pt-2 text-heading">Hitos por semana</h2>
+            <h2 className="text-heading pt-2">Hitos por semana</h2>
             <WeeklyMilestones
               month={month}
               milestones={monthMilestones}

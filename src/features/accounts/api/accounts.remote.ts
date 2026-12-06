@@ -1,6 +1,7 @@
 import { sb, unwrap } from '@/lib/supabase/client'
 import { invokeFunction } from '@/lib/supabase/functions'
-import { appUrl } from '@/lib/utils'
+import { isNative, openExternal } from '@/lib/platform'
+import { appUrl, PUBLIC_WEB_URL } from '@/lib/utils'
 import type { EmailAccount, MailProvider } from '@/lib/supabase/types'
 import type { SyncResult } from '../model/sync-summary'
 
@@ -15,9 +16,11 @@ export async function listAccounts(): Promise<EmailAccount[]> {
 export async function connectAccount(provider: MailProvider): Promise<void> {
   const { url } = await invokeFunction<{ url: string }>('oauth-start', {
     provider,
-    redirect_to: appUrl(),
+    // En nativo el consentimiento ocurre en el navegador del sistema y termina en una página
+    // estática de la web; la app refresca las cuentas al volver a primer plano (ADR 0006).
+    redirect_to: isNative() ? `${PUBLIC_WEB_URL}conectado/` : appUrl(),
   })
-  window.location.assign(url)
+  await openExternal(url)
 }
 
 export async function syncMail(accountId?: string): Promise<SyncResult[]> {

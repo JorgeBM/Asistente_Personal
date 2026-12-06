@@ -1,0 +1,85 @@
+# Genera el APK de Android y el instalador de Windows y los publica en la
+# release "descargas": https://github.com/JorgeBM/Asistente_Personal/releases/tag/descargas
+name: Generar apps
+
+on:
+  push:
+    branches: [main, fase-4]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VITE_BACKEND: supabase
+  # Valores públicos por diseño (la seguridad la da la RLS).
+  VITE_SUPABASE_URL: https://bjhtcpsyrjlfeprewdnt.supabase.co
+  VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_zfWLYLqt1LbN4IWHNAx5tA_xByrg_Pf
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Crear la release si no existe
+        run: |
+          gh release view descargas -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create descargas -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Descargas" \
+            --notes "Última versión del Asistente para Android (APK) y Windows (instalador). Se actualiza sola con cada cambio."
+
+  android:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec cap sync android
+      - name: Compilar APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Publicar APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Asistente.apk
+          gh release upload descargas Asistente.apk --clobber -R "$GITHUB_REPOSITORY"
+
+  windows:
+    needs: release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: pnpm install --frozen-lockfile
+      - name: Compilar instalador
+        run: pnpm tauri build
+      - name: Publicar instalador
+        shell: bash
+        run: |
+          cp src-tauri/target/release/bundle/nsis/*.exe Asistente-Instalador.exe
+          gh release upload descargas Asistente-Instalador.exe --clobber -R "$GITHUB_REPOSITORY"
