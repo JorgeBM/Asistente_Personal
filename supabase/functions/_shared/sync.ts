@@ -1,5 +1,6 @@
 // Orquestación: token → correos nuevos → metadatos → IA → sugerencias (+ auto-aprobación).
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
+import { syncCalendars, type CalendarSummary } from './calendar-sync.ts'
 import { extractTasks, type ExtractContext } from './extract.ts'
 import { HttpError } from './http.ts'
 import { fetchMessage, fetchNewMail, MAX_MESSAGES_PER_SYNC } from './mail.ts'
@@ -14,6 +15,7 @@ export interface Account {
   sync_cursor: string | null
   ignored_senders: string[]
   ignored_labels: string[]
+  scopes: string[] | null
 }
 
 export interface SyncSummary {
@@ -23,6 +25,7 @@ export interface SyncSummary {
   analyzed: number
   suggestions: number
   auto_approved: number
+  calendar?: CalendarSummary | null
   error?: string
 }
 
@@ -160,9 +163,18 @@ export async function syncAccount(
       })
     }
 
+    // Calendarios: un fallo aquí no debe romper el correo (queda como aviso en la cuenta).
+    let calendarWarning: string | null = null
+    try {
+      summary.calendar = await syncCalendars(db, account, token)
+      calendarWarning = summary.calendar?.error ? `Calendario: ${summary.calendar.error}` : null
+    } catch (e) {
+      calendarWarning = `Calendario: ${e instanceof Error ? e.message : 'error desconocido'}`
+    }
+
     await db
       .from('email_accounts')
-      .update({ last_synced_at: new Date().toISOString(), last_error: null, status: 'active' })
+      .update({ last_synced_at: new Date().toISOString(), last_error: calendarWarning, status: 'active' })
       .eq('id', account.id)
   } catch (e) {
     const reauth = e instanceof HttpError && e.code === 'needs_reauth'

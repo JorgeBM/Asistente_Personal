@@ -16,7 +16,13 @@ const CONFIG: Record<Provider, ProviderConfig> = {
   gmail: {
     authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
     tokenUrl: 'https://oauth2.googleapis.com/token',
-    scopes: ['openid', 'email', 'profile', 'https://www.googleapis.com/auth/gmail.readonly'],
+    scopes: [
+      'openid',
+      'email',
+      'profile',
+      'https://www.googleapis.com/auth/gmail.readonly',
+      'https://www.googleapis.com/auth/calendar.readonly',
+    ],
     clientIdVar: 'GOOGLE_CLIENT_ID',
     clientSecretVar: 'GOOGLE_CLIENT_SECRET',
     // offline + consent: garantiza refresh_token también al reconectar
@@ -29,7 +35,7 @@ const CONFIG: Record<Provider, ProviderConfig> = {
   outlook: {
     authUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
     tokenUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
-    scopes: ['openid', 'email', 'profile', 'offline_access', 'User.Read', 'Mail.Read'],
+    scopes: ['openid', 'email', 'profile', 'offline_access', 'User.Read', 'Mail.Read', 'Calendars.Read'],
     clientIdVar: 'MICROSOFT_CLIENT_ID',
     clientSecretVar: 'MICROSOFT_CLIENT_SECRET',
     extraAuthParams: { prompt: 'select_account' },

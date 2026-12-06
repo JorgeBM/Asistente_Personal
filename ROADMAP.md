@@ -80,6 +80,7 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho
 
 
 **Hecho (pendiente de credenciales para la prueba con correo real):**
+- Calendarios de Google y Microsoft en solo lectura dentro de `mail-sync` (ADR 0007); hay que reconectar las cuentas para conceder el permiso.
 - Edge Functions desplegadas: `oauth-start`, `oauth-callback`, `mail-sync`, `account-disconnect` (`ai-extract-tasks` escrita para reanálisis manual).
 - Refresh tokens en Vault (RPC solo `service_role`); `pg_cron` cada minuto con secreto en Vault; purga diaria.
 - Reserva por cuenta + límite de 20 s; cuerpo del correo solo en memoria; logs sin datos personales; defensa frente a prompt injection.
