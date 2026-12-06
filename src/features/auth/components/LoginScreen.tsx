@@ -17,7 +17,7 @@ export function LoginScreen() {
             <Sparkles className="text-primary size-5" strokeWidth={1.75} />
           </div>
           <div className="space-y-1">
-            <h1 className="text-display">Asistente</h1>
+            <h1 className="text-display">Tempo</h1>
             <p className="text-small text-muted-foreground text-balance">
               Tu día, tus correos y tu calendario, sincronizados en todos tus dispositivos.
             </p>

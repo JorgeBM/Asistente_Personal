@@ -11,7 +11,7 @@ El usuario quiere instalar la app en su móvil Android y en Windows sin montar n
 
 - **Android:** Capacitor **8** (la CLI 9 exige Node ≥ 24; el proyecto usa Node 22). Plugins: `@capacitor/app` y `@capacitor/browser`.
 - **Windows:** Tauri v2 con `tauri-plugin-opener`; instalador NSIS.
-- **Compilación en GitHub Actions** (`.github/workflows/apps.yml`): en cada push a `main` / `fase-4` se generan `Asistente.apk` y `Asistente-Instalador.exe` y se suben a la release fija `descargas`.
+- **Compilación en GitHub Actions** (`.github/workflows/apps.yml`): en cada push a `main` / `fase-4` se generan `Tempo.apk` y `Tempo-Instalador.exe` y se suben a la release fija `descargas`.
 - **OAuth en nativo:** Google no permite OAuth dentro de un WebView. `platform.openExternal` abre el navegador del sistema y el flujo vuelve a una página estática de la web (`/conectado/`) que pide regresar a la app. Al volver (`platform.onAppResume`) la app refresca las cuentas. Los enlaces de correo de Supabase Auth apuntan a la web pública (`PUBLIC_WEB_URL`).
 - Todo el acceso a Capacitor/Tauri sigue dentro de `lib/platform`.
 

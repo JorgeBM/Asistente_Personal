@@ -30,7 +30,7 @@ jobs:
           gh release view descargas -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
           gh release create descargas -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Descargas" \
-            --notes "Última versión del Asistente para Android (APK) y Windows (instalador). Se actualiza sola con cada cambio."
+            --notes "Última versión de Tempo para Android (APK) y Windows (instalador). Se actualiza sola con cada cambio."
 
   android:
     needs: release
@@ -56,8 +56,8 @@ jobs:
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - name: Publicar APK
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk Asistente.apk
-          gh release upload descargas Asistente.apk --clobber -R "$GITHUB_REPOSITORY"
+          cp android/app/build/outputs/apk/debug/app-debug.apk Tempo.apk
+          gh release upload descargas Tempo.apk --clobber -R "$GITHUB_REPOSITORY"
 
   windows:
     needs: release
@@ -81,5 +81,5 @@ jobs:
       - name: Publicar instalador
         shell: bash
         run: |
-          cp src-tauri/target/release/bundle/nsis/*.exe Asistente-Instalador.exe
-          gh release upload descargas Asistente-Instalador.exe --clobber -R "$GITHUB_REPOSITORY"
+          cp src-tauri/target/release/bundle/nsis/*.exe Tempo-Instalador.exe
+          gh release upload descargas Tempo-Instalador.exe --clobber -R "$GITHUB_REPOSITORY"
