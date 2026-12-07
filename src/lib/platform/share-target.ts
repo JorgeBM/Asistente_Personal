@@ -1,17 +1,24 @@
 import { getPlatform, onAppResume } from './index'
 
+export interface NativeRequest {
+  /** Texto compartido desde otra app (menú Compartir). */
+  text: string | null
+  /** Acción pedida por el widget de inicio. */
+  action: 'quick-add' | null
+}
+
 /**
- * Texto que otras apps comparten con Tempo (menú Compartir de Android).
- * Se consulta al arrancar y al volver a primer plano (el intent llega con la app abierta o no).
+ * Peticiones que llegan a Tempo desde fuera en Android: menú Compartir y widget.
+ * Se consultan al arrancar y al volver a primer plano (el intent llega con la app abierta o no).
  */
-export function onSharedText(cb: (text: string) => void): () => void {
+export function onNativeRequest(cb: (req: NativeRequest) => void): () => void {
   if (getPlatform() !== 'android') return () => undefined
   let stop = false
   const check = async () => {
     const { registerPlugin } = await import('@capacitor/core')
-    const plugin = registerPlugin<{ getPending(): Promise<{ text: string | null }> }>('ShareTarget')
-    const { text } = await plugin.getPending().catch(() => ({ text: null }))
-    if (!stop && text) cb(text)
+    const plugin = registerPlugin<{ getPending(): Promise<NativeRequest> }>('ShareTarget')
+    const req = await plugin.getPending().catch(() => null)
+    if (!stop && req && (req.text || req.action)) cb(req)
   }
   void check()
   const off = onAppResume(() => void check())

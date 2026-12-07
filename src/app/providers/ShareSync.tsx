@@ -2,10 +2,11 @@ import { useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { splitSharedText } from '@/features/command-bar'
 import { useTaskActions } from '@/features/tasks'
-import { onSharedText } from '@/lib/platform/share-target'
+import { onNativeRequest } from '@/lib/platform/share-target'
 import { toDateString } from '@/lib/time'
+import { useUi } from '@/lib/ui/store'
 
-/** Crea una tarea para hoy con lo que otras apps comparten con Tempo. */
+/** Android: crea una tarea con lo compartido desde otras apps y atiende el widget de inicio. */
 export function ShareSync() {
   const actions = useTaskActions()
   const ref = useRef(actions)
@@ -15,7 +16,9 @@ export function ShareSync() {
 
   useEffect(
     () =>
-      onSharedText((text) => {
+      onNativeRequest(({ text, action }) => {
+        if (action === 'quick-add') useUi.getState().setCommandOpen(true)
+        if (!text) return
         const { title, notes } = splitSharedText(text)
         const task = ref.current.create(title, { notes, planned_date: toDateString(new Date()) })
         toast('Añadida a Hoy', {

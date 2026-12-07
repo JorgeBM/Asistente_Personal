@@ -11,10 +11,17 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "ShareTarget")
 public class ShareTargetPlugin extends Plugin {
     private static String pending = null;
+    private static String pendingAction = null;
 
     /** Guarda el texto de un intent ACTION_SEND si lo trae. */
     static void capture(Intent intent) {
-        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
+        if (intent == null) return;
+        if (QuickWidgetProvider.ACTION_QUICK_ADD.equals(intent.getAction())) {
+            pendingAction = "quick-add";
+            intent.setAction(Intent.ACTION_MAIN);
+            return;
+        }
+        if (!Intent.ACTION_SEND.equals(intent.getAction())) return;
         String text = intent.getStringExtra(Intent.EXTRA_TEXT);
         String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
         if (text == null || text.trim().isEmpty()) return;
@@ -26,7 +33,9 @@ public class ShareTargetPlugin extends Plugin {
     public void getPending(PluginCall call) {
         JSObject ret = new JSObject();
         ret.put("text", pending);
+        ret.put("action", pendingAction);
         pending = null;
+        pendingAction = null;
         call.resolve(ret);
     }
 }

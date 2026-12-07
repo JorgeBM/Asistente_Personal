@@ -21,6 +21,8 @@ export function MobileShell() {
   const ui = useUi()
   const { pending } = useSuggestions()
   const [createOpen, setCreateOpen] = useState(false)
+  // El widget de inicio pide la creación rápida a través del store
+  const commandOpen = useUi((s) => s.commandOpen)
 
   return (
     <AppDndContext>
@@ -89,7 +91,13 @@ export function MobileShell() {
         </nav>
       </div>
 
-      <QuickCreateSheet open={createOpen} onOpenChange={setCreateOpen} />
+      <QuickCreateSheet
+        open={createOpen || commandOpen}
+        onOpenChange={(o) => {
+          setCreateOpen(o)
+          if (!o) useUi.getState().setCommandOpen(false)
+        }}
+      />
       <CommandBar />
     </AppDndContext>
   )
