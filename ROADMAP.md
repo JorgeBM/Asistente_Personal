@@ -119,3 +119,17 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho
 **Hecho (ADR 0009, 0010, 0011):** barra de título propia, bandeja y atajo global `Ctrl+Alt+T` (Windows); recordatorios locales y resumen diario; compartir hacia Tempo y widget de inicio (Android); hápticos nativos, barra de estado según el tema y botón atrás; CI de comprobaciones; checklist de lanzamiento (`docs/checklist-lanzamiento.md`). Apps publicadas como `Tempo.apk` y `Tempo-Instalador.exe`.
 
 **Pendiente:** firma fija del APK (secretos en GitHub), instalador firmado y auto-actualización de Windows, AAB para tienda, prueba en dispositivos reales (Windows 10/11, Android 10+, 360 dp).
+
+---
+
+## Fase 6 — Fiabilidad y automatización ◐
+
+**Objetivo:** que Tempo funcione sin conexión y quite trabajo repetitivo.
+
+**Hecho (ADR 0012, 0013, 0014):**
+- Cola de cambios offline persistente para tareas y bloques (sobrevive a cerrar/recargar la app; se vuelca sola al volver la red).
+- Tareas repetidas en lenguaje natural («cada lunes y jueves», «todos los días», «cada mes», «de lunes a viernes»), con gestión de series en Ajustes.
+- La Bandeja IA aprende por remitente: sube la confianza de quien apruebas y silencia a quien siempre descartas (trigger en la base de datos, sin coste).
+
+**Pendiente (ADR 0015):** clave de firma fija del APK (secretos de GitHub), auto-actualización de Windows y certificado de firma (de pago).
+

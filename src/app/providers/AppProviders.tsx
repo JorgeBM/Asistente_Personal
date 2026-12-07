@@ -6,6 +6,7 @@ import { AuthProvider } from './AuthProvider'
 import { QueryProvider } from './QueryProvider'
 import { BackButtonSync } from './BackButtonSync'
 import { RealtimeSync } from './RealtimeSync'
+import { RecurrenceSync } from './RecurrenceSync'
 import { RemindersSync } from './RemindersSync'
 import { ShareSync } from './ShareSync'
 import { ThemeSync } from './ThemeSync'
@@ -40,6 +41,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
           <RealtimeSync />
           <RemindersSync />
           <ShareSync />
+          <RecurrenceSync />
           <BackButtonSync />
           {children}
           <AppToaster />

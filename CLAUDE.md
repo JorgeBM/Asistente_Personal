@@ -89,6 +89,7 @@ Un **único código web** compartido; las plataformas son envoltorios finos.
 │   │   ├── query/                # QueryClient, mutaciones optimistas, sync Realtime
 │   │   ├── ui/                   # Store de UI (Zustand), colores de categoría
 │   │   ├── load/                 # Cálculo de carga diaria (espejo de la vista SQL)
+│   │   ├── reminders/            # Lista de avisos (eventos, tareas, resumen diario) — lógica pura
 │   │   ├── ordering/             # Fractional indexing
 │   │   ├── time/                 # Snap 15 min, formato de horas y fechas
 │   │   ├── platform/             # Abstracción Tauri / Capacitor / Web
@@ -161,7 +162,7 @@ Un **único código web** compartido; las plataformas son envoltorios finos.
 ### 4.4 Plataformas
 - Detección de plataforma en `lib/platform` → `'windows' | 'android' | 'web'`.
 - **Desktop (≥ 1024 px o Tauri)** → `DesktopShell`. **Móvil (< 768 px o Capacitor)** → `MobileShell`. Entre medias: desktop con columnas colapsadas.
-- Funcionalidad offline mínima: lectura de caché persistida + cola de mutaciones pendientes (Fase 3).
+- Offline: lectura de caché persistida + cola persistente de cambios de tareas y bloques (`lib/supabase/outbox.ts`, ADR 0012).
 
 ### 4.5 Código
 - TypeScript `strict: true`, sin `any` (usar `unknown` + Zod).

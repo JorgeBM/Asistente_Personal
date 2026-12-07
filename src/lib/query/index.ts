@@ -52,6 +52,8 @@ interface OptimisticOptions<TVars, TResult, TCache> {
   /** Otras cachés afectadas que hay que restaurar si falla */
   alsoSnapshot?: QueryKey[]
   errorMessage?: string
+  /** Ejecuta la escritura aunque no haya red (la capa api la encola; ver lib/supabase/outbox). */
+  offlineQueue?: boolean
 }
 
 /**
@@ -64,6 +66,7 @@ export function useOptimisticMutation<TVars, TResult, TCache>(
   const qc = useQueryClient()
   return useMutation({
     mutationFn: opts.mutationFn,
+    networkMode: opts.offlineQueue ? 'always' : 'online',
     onMutate: async (vars: TVars) => {
       const keys = [opts.queryKey, ...(opts.alsoSnapshot ?? [])]
       await Promise.all(keys.map((k) => qc.cancelQueries({ queryKey: k })))

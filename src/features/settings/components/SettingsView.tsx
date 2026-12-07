@@ -13,6 +13,7 @@ import { CapacitySlider } from './CapacitySlider'
 import { backend } from '@/lib/supabase/client'
 import { DemoSection } from './DemoSection'
 import { PreferencesSection } from './PreferencesSection'
+import { RecurringSection } from './RecurringSection'
 import { NotificationsSection } from './NotificationsSection'
 import { MailAccountsSection } from './MailAccountsSection'
 import { SettingsRow as Row, SettingsSection as Section } from './SettingsSection'
@@ -73,6 +74,7 @@ export function SettingsView() {
             <CapacitySlider />
           </Section>
 
+          <RecurringSection />
           <ProjectsSection />
 
           <MailAccountsSection />

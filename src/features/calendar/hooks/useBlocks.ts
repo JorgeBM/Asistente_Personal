@@ -18,6 +18,7 @@ function useUpdateBlock() {
   return useOptimisticMutation<{ id: string; patch: Partial<TimeBlock> }, TimeBlock, TimeBlock[]>({
     queryKey: qk.blocks,
     mutationFn: ({ id, patch }) => updateBlock(id, patch),
+    offlineQueue: true,
     apply: (l, { id, patch }) => patchList(l, id, patch),
     reconcile: (l, row) => upsertRow(l, row),
   })
@@ -44,6 +45,7 @@ function useScheduleTask() {
     },
     reconcile: (l, row) => upsertRow(l, row),
     errorMessage: 'No se pudo programar la tarea',
+    offlineQueue: true,
   })
 }
 

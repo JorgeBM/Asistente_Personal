@@ -9,6 +9,8 @@ export interface ParsedTask {
   dayLabel: string | null
   /** Hora detectada ('HH:mm'), p. ej. "a las diez y media" → '10:30' */
   time: string | null
+  /** Regla de repetición (RRULE sencilla), p. ej. 'FREQ=WEEKLY;BYDAY=MO,WE' */
+  recurrence: string | null
 }
 
 const WEEKDAYS: Record<string, Day> = {
@@ -209,6 +211,40 @@ function takeDay(src: Source, now: Date): { date: string; label: string } | null
   return null
 }
 
+// ---------------------------------------------------------------- repetición
+const BYDAY: Record<string, string> = {
+  lunes: 'MO',
+  martes: 'TU',
+  miercoles: 'WE',
+  jueves: 'TH',
+  viernes: 'FR',
+  sabado: 'SA',
+  domingo: 'SU',
+}
+const DAY_NAMES = Object.keys(BYDAY).join('|')
+const DAY_ORDER = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']
+
+/** "cada lunes y jueves", "todos los días", "cada semana", "cada mes", "de lunes a viernes". */
+function takeRecurrence(src: Source): { rule: string; label: string } | null {
+  if (src.take(/\b(?:de\s+lunes\s+a\s+viernes|entre\s+semana|los\s+dias\s+laborables)\b/))
+    return { rule: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', label: 'De lunes a viernes' }
+  if (src.take(/\b(?:todos\s+los\s+dias|cada\s+dia|diariamente)\b/))
+    return { rule: 'FREQ=DAILY', label: 'Cada día' }
+  if (src.take(/\b(?:todos\s+los\s+meses|cada\s+mes|mensualmente)\b/))
+    return { rule: 'FREQ=MONTHLY', label: 'Cada mes' }
+  const m = src.take(
+    new RegExp(`\\b(?:cada|todos\\s+los|todas\\s+las|los)\\s+((?:${DAY_NAMES})(?:s)?(?:(?:\\s*,\\s*|\\s+y\\s+)(?:${DAY_NAMES})(?:s)?)*)\\b`),
+  )
+  if (m) {
+    const codes = [...m[1].matchAll(new RegExp(`(${DAY_NAMES})`, 'g'))].map((x) => BYDAY[x[1]])
+    const sorted = [...new Set(codes)].sort((a, b) => DAY_ORDER.indexOf(a) - DAY_ORDER.indexOf(b))
+    return { rule: `FREQ=WEEKLY;BYDAY=${sorted.join(',')}`, label: 'Cada semana' }
+  }
+  if (src.take(/\b(?:cada\s+semana|semanalmente|todas\s+las\s+semanas)\b/))
+    return { rule: 'FREQ=WEEKLY', label: 'Cada semana' }
+  return null
+}
+
 // ---------------------------------------------------------------- limpieza
 const LEADING_FILLER = new RegExp(
   '^[\\s,.:;-]*(?:(?:por\\s+favor|oye|vale|ok|venga)[\\s,]+)?' +
@@ -245,6 +281,7 @@ export function parseTaskInput(input: string, now = new Date()): ParsedTask {
   src.take(LEADING_FILLER)
 
   // Orden importa: la hora se quita antes que el día ("a las 10 de la mañana" ≠ "mañana").
+  const recurrence = takeRecurrence(src)
   const time = takeTime(src)
   const estimateMinutes = takeDuration(src)
   const day = takeDay(src, now)
@@ -253,8 +290,9 @@ export function parseTaskInput(input: string, now = new Date()): ParsedTask {
     title: tidyTitle(src.raw),
     plannedDate: day?.date ?? null,
     estimateMinutes,
-    dayLabel: day?.label ?? null,
+    dayLabel: recurrence?.label ?? day?.label ?? null,
     time,
+    recurrence: recurrence?.rule ?? null,
   }
 }
 
@@ -279,9 +317,24 @@ export function scheduleOptions(
   parsed: ParsedTask,
   fallbackDay: string | null,
   now = new Date(),
-): { planned_date: string | null; due_at: string | null; estimate_minutes: number } {
+): {
+  planned_date: string | null
+  due_at: string | null
+  estimate_minutes: number
+  recurrence_rule: string | null
+} {
+  // Una serie es una plantilla sin día: las ocurrencias se generan solas (ver tasks/model/recurrence)
+  if (parsed.recurrence) {
+    return {
+      planned_date: null,
+      due_at: null,
+      estimate_minutes: parsed.estimateMinutes ?? 30,
+      recurrence_rule: parsed.recurrence,
+    }
+  }
   const { plannedDate, dueAt } = resolveSchedule(parsed, now)
   return {
+    recurrence_rule: null,
     planned_date: plannedDate ?? fallbackDay,
     due_at: dueAt,
     estimate_minutes: parsed.estimateMinutes ?? 30,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseTaskInput, resolveSchedule } from './parse'
+import { parseTaskInput, resolveSchedule, scheduleOptions } from './parse'
 
 const now = new Date(2026, 11, 4, 9, 0) // viernes 4 dic, 09:00
 
@@ -11,6 +11,7 @@ describe('parseTaskInput', () => {
       estimateMinutes: 15,
       dayLabel: 'Mañana',
       time: null,
+      recurrence: null,
     })
   })
   it('no confunde "pasado mañana" con "mañana"', () => {
@@ -38,6 +39,7 @@ describe('dictado: horas', () => {
       estimateMinutes: 15,
       dayLabel: 'Mañana',
       time: '10:30',
+      recurrence: null,
     })
   })
   it('"a las 10 de la mañana" no se confunde con el día "mañana"', () => {
@@ -119,3 +121,30 @@ describe('resolveSchedule', () => {
     })
   })
 })
+
+describe('repetición', () => {
+  const now = new Date(2026, 5, 10, 9, 0)
+  it('cada lunes y jueves', () => {
+    const p = parseTaskInput('Corregir exámenes cada lunes y jueves', now)
+    expect(p.recurrence).toBe('FREQ=WEEKLY;BYDAY=MO,TH')
+    expect(p.title).toBe('Corregir exámenes')
+    expect(p.plannedDate).toBeNull()
+  })
+  it('todos los días y cada mes', () => {
+    expect(parseTaskInput('Tomar la pastilla todos los días', now).recurrence).toBe('FREQ=DAILY')
+    expect(parseTaskInput('Pagar el alquiler cada mes', now).recurrence).toBe('FREQ=MONTHLY')
+  })
+  it('de lunes a viernes', () => {
+    expect(parseTaskInput('Revisar el aula virtual de lunes a viernes', now).recurrence).toBe(
+      'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',
+    )
+  })
+  it('sin repetición no cambia nada', () => {
+    expect(parseTaskInput('Llamar a Ana el lunes', now).recurrence).toBeNull()
+  })
+  it('una serie se crea como plantilla sin día', () => {
+    const p = parseTaskInput('Informe cada viernes', now)
+    expect(scheduleOptions(p, '2026-06-10', now)).toMatchObject({ planned_date: null, recurrence_rule: 'FREQ=WEEKLY;BYDAY=FR' })
+  })
+})
+
