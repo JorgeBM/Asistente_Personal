@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { setStatusBarTheme } from '@/lib/platform'
 import { useUi } from '@/lib/ui/store'
 
 /** Aplica la clase .dark en <html> según el tema elegido (o el del sistema), con fundido suave. */
@@ -23,6 +24,7 @@ export function ThemeSync() {
       }
       first.current = false
       root.classList.toggle('dark', dark)
+      setStatusBarTheme(dark)
       document
         .querySelector('meta[name="theme-color"]')
         ?.setAttribute('content', dark ? '#14161A' : '#F7F7F8')

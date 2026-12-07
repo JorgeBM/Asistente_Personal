@@ -64,9 +64,45 @@ export function onAppResume(cb: () => void): () => void {
   }
 }
 
-/** Vibración háptica corta (Android). En Fase 5 → @capacitor/haptics. */
+/** Vibración háptica corta: motor háptico de Android; vibración simple en el resto. */
 export function hapticTick() {
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.(10)
+  if (getPlatform() === 'android') {
+    void import('@capacitor/haptics').then(({ Haptics, ImpactStyle }) =>
+      Haptics.impact({ style: ImpactStyle.Light }),
+    )
+  } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+    navigator.vibrate?.(10)
+  }
+}
+
+/** Barra de estado de Android acorde al tema (iconos claros sobre fondo oscuro y viceversa). */
+export function setStatusBarTheme(dark: boolean) {
+  if (getPlatform() !== 'android') return
+  void import('@capacitor/status-bar').then(({ StatusBar, Style }) => {
+    void StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light })
+    void StatusBar.setBackgroundColor({ color: dark ? '#14161A' : '#F7F7F8' })
+  })
+}
+
+/**
+ * Botón «atrás» del sistema (Android). `handler` devuelve true si lo atendió
+ * (cerrar un panel, volver a Hoy); si no, la app pasa a segundo plano.
+ */
+export function onBackButton(handler: () => boolean): () => void {
+  if (getPlatform() !== 'android') return () => undefined
+  let remove: (() => void) | undefined
+  let cancelled = false
+  void import('@capacitor/app').then(async ({ App }) => {
+    const h = await App.addListener('backButton', () => {
+      if (!handler()) void App.minimizeApp()
+    })
+    if (cancelled) void h.remove()
+    else remove = () => void h.remove()
+  })
+  return () => {
+    cancelled = true
+    remove?.()
+  }
 }
 
 const MOBILE_QUERY = '(max-width: 767px)'
