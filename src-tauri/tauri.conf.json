@@ -11,7 +11,7 @@
   },
   "app": {
     "windows": [
-      { "label": "main", "title": "Tempo", "width": 1280, "height": 800, "minWidth": 480, "minHeight": 600 }
+      { "label": "main", "title": "Tempo", "decorations": false, "width": 1280, "height": 800, "minWidth": 480, "minHeight": 600 }
     ],
     "security": { "csp": null }
   },
