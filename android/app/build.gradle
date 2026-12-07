@@ -16,7 +16,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Clave de firma fija (si el CI la aporta) para que las actualizaciones se instalen encima.
+    // Sin ella se usa la clave de depuración local, que cambia en cada máquina.
+    def ksFile = System.getenv("TEMPO_KEYSTORE_FILE")
+    if (ksFile) {
+        signingConfigs {
+            tempo {
+                storeFile file(ksFile)
+                storePassword System.getenv("TEMPO_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("TEMPO_KEY_ALIAS")
+                keyPassword System.getenv("TEMPO_KEYSTORE_PASSWORD")
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (ksFile) signingConfig signingConfigs.tempo
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
