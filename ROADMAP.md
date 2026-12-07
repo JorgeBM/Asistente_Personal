@@ -92,7 +92,7 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho
 **Falta para cerrar la fase:** crear las apps OAuth y configurar los secretos (`GOOGLE_CLIENT_ID/SECRET`, opcionales `ANTHROPIC_API_KEY`, `MICROSOFT_CLIENT_ID/SECRET`, `APP_ORIGINS`), añadir los conectores Gmail y Supabase a la tarea programada, y verificar el criterio de salida con un correo real.
 ---
 
-## Fase 5 — Compilación Windows y Android
+## Fase 5 — Compilación Windows y Android ◐
 
 **Objetivo:** apps nativas instalables.
 
@@ -115,3 +115,7 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho
 **Criterio de salida:** instaladores funcionando en Windows 10/11 y Android 10+, sincronizados entre sí.
 
 **Adelantado (ADR 0006):** proyectos Capacitor 8 y Tauri v2, iconos, OAuth por navegador del sistema y workflow `apps.yml` que publica `Asistente.apk` y `Asistente-Instalador.exe` en la release `descargas`. Sin firmar; el resto de la fase sigue pendiente.
+
+**Hecho (ADR 0009, 0010, 0011):** barra de título propia, bandeja y atajo global `Ctrl+Alt+T` (Windows); recordatorios locales y resumen diario; compartir hacia Tempo y widget de inicio (Android); hápticos nativos, barra de estado según el tema y botón atrás; CI de comprobaciones; checklist de lanzamiento (`docs/checklist-lanzamiento.md`). Apps publicadas como `Tempo.apk` y `Tempo-Instalador.exe`.
+
+**Pendiente:** firma fija del APK (secretos en GitHub), instalador firmado y auto-actualización de Windows, AAB para tienda, prueba en dispositivos reales (Windows 10/11, Android 10+, 360 dp).

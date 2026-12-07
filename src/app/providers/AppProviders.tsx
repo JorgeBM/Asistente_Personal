@@ -4,6 +4,7 @@ import { useIsMobile } from '@/lib/platform'
 import { useUi } from '@/lib/ui/store'
 import { AuthProvider } from './AuthProvider'
 import { QueryProvider } from './QueryProvider'
+import { BackButtonSync } from './BackButtonSync'
 import { RealtimeSync } from './RealtimeSync'
 import { RemindersSync } from './RemindersSync'
 import { ShareSync } from './ShareSync'
@@ -39,6 +40,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
           <RealtimeSync />
           <RemindersSync />
           <ShareSync />
+          <BackButtonSync />
           {children}
           <AppToaster />
         </TooltipProvider>
