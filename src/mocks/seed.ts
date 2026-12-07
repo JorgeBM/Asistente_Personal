@@ -205,6 +205,11 @@ export const accounts: EmailAccount[] = [
     last_synced_at: iso(),
     display_name: 'Jorge',
     last_error: null,
+    scopes: [
+      'openid',
+      'https://www.googleapis.com/auth/gmail.readonly',
+      'https://www.googleapis.com/auth/calendar.readonly',
+    ],
     ignored_senders: ['*@newsletter.com'],
   },
   {
@@ -215,6 +220,7 @@ export const accounts: EmailAccount[] = [
     last_synced_at: iso(),
     display_name: 'Jorge',
     last_error: null,
+    scopes: ['openid', 'Mail.Read'],
     ignored_senders: [],
   },
 ]

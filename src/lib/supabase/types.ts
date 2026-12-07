@@ -117,6 +117,8 @@ export interface EmailAccount {
   last_synced_at: Timestamp | null
   display_name: string | null
   last_error: string | null
+  /** Permisos concedidos por el proveedor (incluye calendario si se aceptó). */
+  scopes: string[]
   /** Remitentes que la IA no analiza (glob con '*', p. ej. '*@boletin.com'). */
   ignored_senders: string[]
 }

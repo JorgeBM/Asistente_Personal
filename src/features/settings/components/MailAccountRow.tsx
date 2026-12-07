@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { AlertTriangle, ChevronDown, Mail, RefreshCw, X } from 'lucide-react'
+import { AlertTriangle, CalendarOff, ChevronDown, Mail, RefreshCw, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import type { EmailAccount } from '@/lib/supabase/types'
 import {
   addSender,
+  hasCalendarAccess,
   providerLabel,
   useConnectAccount,
   useDisconnectAccount,
@@ -44,6 +45,7 @@ export function MailAccountRow({ account }: { account: EmailAccount }) {
   const disconnect = useDisconnectAccount()
   const updateSenders = useUpdateIgnoredSenders()
   const reauth = account.status === 'needs_reauth'
+  const noCalendar = !reauth && !hasCalendarAccess(account.scopes)
 
   const lastSync = account.last_synced_at
     ? `sincronizada ${formatDistanceToNow(new Date(account.last_synced_at), { locale: es, addSuffix: true })}`
@@ -63,6 +65,7 @@ export function MailAccountRow({ account }: { account: EmailAccount }) {
           <p className="text-body truncate">{account.email_address}</p>
           <p className="text-caption text-muted-foreground truncate">
             {providerLabel(account.provider)} · {lastSync}
+            {noCalendar && <span className="text-warning"> · sin calendario</span>}
           </p>
         </div>
         <StatusLabel account={account} />
@@ -85,6 +88,26 @@ export function MailAccountRow({ account }: { account: EmailAccount }) {
                 ? 'El proveedor ha retirado el acceso. Vuelve a conectar la cuenta para seguir recibiendo sugerencias.'
                 : `Último error: ${account.last_error}`}
             </p>
+          )}
+
+          {noCalendar && (
+            <div className="border-border bg-surface-overlay/50 flex items-start gap-2.5 rounded-md border p-2.5">
+              <CalendarOff className="text-warning mt-0.5 size-4 shrink-0" />
+              <div className="space-y-1.5">
+                <p className="text-small text-muted-foreground">
+                  Esta cuenta no ha dado permiso para leer el calendario, así que sus eventos no aparecen en
+                  Tempo. Vuelve a conectarla y deja marcado el permiso de calendario.
+                </p>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => connect.mutate(account.provider)}
+                  disabled={connect.isPending}
+                >
+                  Dar acceso al calendario
+                </Button>
+              </div>
+            </div>
           )}
 
           <div className="flex flex-wrap gap-2">

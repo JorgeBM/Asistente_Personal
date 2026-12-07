@@ -6,7 +6,7 @@ import type { EmailAccount, MailProvider } from '@/lib/supabase/types'
 import type { SyncResult } from '../model/sync-summary'
 
 const COLUMNS =
-  'id, provider, email_address, status, last_synced_at, display_name, last_error, ignored_senders'
+  'id, provider, email_address, status, last_synced_at, display_name, last_error, scopes, ignored_senders'
 
 export async function listAccounts(): Promise<EmailAccount[]> {
   return unwrap<EmailAccount[]>(await sb().from('email_accounts').select(COLUMNS).order('created_at'))
