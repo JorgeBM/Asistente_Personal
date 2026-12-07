@@ -54,7 +54,13 @@ export function subscribeRowChanges(
   }
   onStatus('connecting')
   channel.subscribe((status) =>
-    onStatus(status === 'SUBSCRIBED' ? 'live' : status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' ? 'down' : 'connecting'),
+    onStatus(
+      status === 'SUBSCRIBED'
+        ? 'live'
+        : status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT'
+          ? 'down'
+          : 'connecting',
+    ),
   )
   return () => void sb().removeChannel(channel)
 }

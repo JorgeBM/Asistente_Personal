@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { backend } from '@/lib/supabase/client'
 import { getSimulatedFailure, setSimulatedFailure } from '../api/settings'
-import { useAccounts, useDemoActions, useProjects } from '../hooks/useSettings'
+import { useAccounts } from '@/features/accounts'
+import { useDemoActions, useProjects } from '../hooks/useSettings'
 import { SettingsRow, SettingsSection } from './SettingsSection'
 
 /** Herramientas temporales: datos de ejemplo, correo simulado (Realtime) y fallos de red (demo). */

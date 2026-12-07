@@ -1,20 +1,20 @@
-import { Mail, Monitor, Moon, Sun, Zap } from 'lucide-react'
+import { Monitor, Moon, Sun, Zap } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useIsMobile } from '@/lib/platform'
 import { useUi } from '@/lib/ui/store'
 import { categoryClasses } from '@/lib/ui/colors'
 import { cn } from '@/lib/utils'
 import type { ThemeMode } from '@/lib/supabase/types'
-import {
-  useAccounts,
-  useCalendarSources,
-  useRules,
-  useUpdateCalendarSource,
-  useUpdateRule,
-} from '../hooks/useSettings'
+import { useCalendarSources, useRules, useUpdateCalendarSource, useUpdateRule } from '../hooks/useSettings'
+import { AccentPicker } from './AccentPicker'
+import { ProjectsSection } from './ProjectsSection'
 import { AccountSection } from './AccountSection'
 import { CapacitySlider } from './CapacitySlider'
+import { backend } from '@/lib/supabase/client'
 import { DemoSection } from './DemoSection'
+import { PreferencesSection } from './PreferencesSection'
+import { NotificationsSection } from './NotificationsSection'
+import { MailAccountsSection } from './MailAccountsSection'
 import { SettingsRow as Row, SettingsSection as Section } from './SettingsSection'
 
 const themes: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
@@ -26,7 +26,6 @@ const themes: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
 export function SettingsView() {
   const mobile = useIsMobile()
   const { theme, setTheme } = useUi()
-  const { data: accounts = [] } = useAccounts()
   const { data: sources = [] } = useCalendarSources()
   const updateSource = useUpdateCalendarSource()
   const { data: rules = [] } = useRules()
@@ -42,6 +41,8 @@ export function SettingsView() {
       <div className="min-h-0 flex-1 overflow-y-auto pb-24">
         <div className="mx-auto max-w-2xl space-y-8 p-4 md:p-6">
           <AccountSection />
+          <PreferencesSection />
+          <NotificationsSection />
 
           <Section title="Apariencia">
             <div className="grid grid-cols-3 gap-2">
@@ -62,6 +63,7 @@ export function SettingsView() {
                 </button>
               ))}
             </div>
+            <AccentPicker />
           </Section>
 
           <Section
@@ -71,28 +73,9 @@ export function SettingsView() {
             <CapacitySlider />
           </Section>
 
-          <Section
-            title="Cuentas conectadas"
-            description="La conexión real con Gmail y Outlook llega en la Fase 4."
-          >
-            {accounts.length === 0 && (
-              <p className="text-small text-subtle-foreground">Ninguna cuenta conectada todavía.</p>
-            )}
-            {accounts.map((a) => (
-              <Row key={a.id}>
-                <Mail className="text-muted-foreground size-4" />
-                <div className="flex-1">
-                  <p className="text-body">{a.email_address}</p>
-                  <p className="text-caption text-muted-foreground">
-                    {a.provider === 'gmail' ? 'Gmail' : 'Outlook'} · correo y calendario
-                  </p>
-                </div>
-                <span className="text-caption text-success flex items-center gap-1.5">
-                  <span className="bg-success size-1.5 rounded-full" /> Activa
-                </span>
-              </Row>
-            ))}
-          </Section>
+          <ProjectsSection />
+
+          <MailAccountsSection />
 
           <Section title="Calendarios importados" description="Los eventos importados son de solo lectura.">
             {sources.map((s) => (
@@ -147,7 +130,7 @@ export function SettingsView() {
             ))}
           </Section>
 
-          <DemoSection />
+          {backend !== 'supabase' && <DemoSection />}
         </div>
       </div>
     </div>

@@ -270,6 +270,7 @@ export type Database = {
           scopes: string[]
           status: Database["public"]["Enums"]["mail_account_status"]
           sync_cursor: string | null
+          sync_lease_until: string | null
           updated_at: string
           user_id: string
         }
@@ -287,6 +288,7 @@ export type Database = {
           scopes?: string[]
           status?: Database["public"]["Enums"]["mail_account_status"]
           sync_cursor?: string | null
+          sync_lease_until?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -303,6 +305,7 @@ export type Database = {
           scopes?: string[]
           status?: Database["public"]["Enums"]["mail_account_status"]
           sync_cursor?: string | null
+          sync_lease_until?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -311,6 +314,7 @@ export type Database = {
       email_messages: {
         Row: {
           account_id: string
+          ai_reviewed_at: string | null
           created_at: string
           from_address: string | null
           from_name: string | null
@@ -327,6 +331,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           account_id: string
+          ai_reviewed_at?: string | null
           created_at?: string
           from_address?: string | null
           from_name?: string | null
@@ -342,6 +347,7 @@ export type Database = {
         }
         Update: {
           account_id?: string
+          ai_reviewed_at?: string | null
           created_at?: string
           from_address?: string | null
           from_name?: string | null
@@ -466,6 +472,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      oauth_states: {
+        Row: {
+          created_at: string
+          provider: Database["public"]["Enums"]["mail_provider"]
+          redirect_to: string
+          state: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          provider: Database["public"]["Enums"]["mail_provider"]
+          redirect_to: string
+          state: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          provider?: Database["public"]["Enums"]["mail_provider"]
+          redirect_to?: string
+          state?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -764,6 +795,14 @@ export type Database = {
       }
     }
     Functions: {
+      apply_auto_approve_rules: {
+        Args: { p_suggestion_id: string }
+        Returns: string
+      }
+      apply_plan_review: {
+        Args: { p_email_message_id: string; p_tasks: Json }
+        Returns: number
+      }
       approve_ai_suggestion: {
         Args: {
           p_planned_date?: string
@@ -803,19 +842,71 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      claim_accounts_for_sync: {
+        Args: { p_account_id?: string; p_limit?: number; p_user_id?: string }
+        Returns: {
+          created_at: string
+          display_name: string | null
+          email_address: string
+          id: string
+          ignored_labels: string[]
+          ignored_senders: string[]
+          last_error: string | null
+          last_synced_at: string | null
+          provider: Database["public"]["Enums"]["mail_provider"]
+          scopes: string[]
+          status: Database["public"]["Enums"]["mail_account_status"]
+          sync_cursor: string | null
+          sync_lease_until: string | null
+          updated_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "email_accounts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      delete_account_with_secret: {
+        Args: { p_account_id: string }
+        Returns: undefined
+      }
       dismiss_ai_suggestion: {
         Args: { p_reason?: string; p_suggestion_id: string }
         Returns: undefined
+      }
+      get_account_refresh_token: {
+        Args: { p_account_id: string }
+        Returns: string
+      }
+      get_cron_secret: { Args: Record<PropertyKey, never>; Returns: string }
+      plan_review_candidates: {
+        Args: { p_hours?: number; p_limit?: number }
+        Returns: {
+          email_message_id: string
+          from_address: string
+          from_name: string
+          gmail_message_id: string
+          received_at: string
+          subject: string
+          timezone: string
+        }[]
       }
       purge_non_actionable_emails: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
       seed_demo_data: { Args: Record<PropertyKey, never>; Returns: undefined }
+      set_account_refresh_token: {
+        Args: { p_account_id: string; p_token: string }
+        Returns: undefined
+      }
       simulate_incoming_email: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      trigger_mail_sync: { Args: Record<PropertyKey, never>; Returns: number }
       undo_ai_suggestion_decision: {
         Args: { p_suggestion_id: string }
         Returns: undefined

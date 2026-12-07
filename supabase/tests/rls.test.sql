@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(30);
+select plan(39);
 
 -- Filas afectadas por una sentencia (los CTE con UPDATE no se admiten en subconsultas)
 create function pg_temp.affected(q text) returns int language plpgsql as $f$
@@ -118,6 +118,23 @@ set local role authenticated;
 set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
 select is((select count(*)::int from public.email_account_secrets), 0,
   'Ni el propio usuario puede leer las referencias a tokens OAuth');
+
+-- ---------- Fase 4: funciones de servidor fuera del alcance del cliente ----------
+select throws_ok($$ select public.get_account_refresh_token((select id from public.email_accounts limit 1)) $$,
+  '42501', null, 'Un usuario no puede leer refresh tokens de Vault');
+select throws_ok($$ select public.set_account_refresh_token((select id from public.email_accounts limit 1), 'x') $$,
+  '42501', null, 'Un usuario no puede escribir refresh tokens');
+select throws_ok($$ select public.apply_auto_approve_rules(gen_random_uuid()) $$,
+  '42501', null, 'Un usuario no puede forzar la auto-aprobación');
+select is((select count(*)::int from public.oauth_states), 0, 'Los estados OAuth son invisibles para el cliente');
+select throws_ok($$ select public.get_cron_secret() $$, '42501', null, 'Un usuario no puede leer el secreto del cron');
+select throws_ok($$ select public.claim_accounts_for_sync() $$, '42501', null,
+  'Un usuario no puede reservar cuentas para sincronizar');
+select throws_ok($$ select public.trigger_mail_sync() $$, '42501', null, 'Un usuario no puede disparar el cron');
+select throws_ok($$ select * from public.plan_review_candidates() $$, '42501', null,
+  'Un usuario no puede listar correos para la revisión con Claude');
+select throws_ok($$ select public.apply_plan_review(gen_random_uuid(), '[]'::jsonb) $$, '42501', null,
+  'Un usuario no puede aplicar revisiones de Claude');
 
 -- ---------- Anónimo ----------
 set local role anon;

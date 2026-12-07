@@ -4,7 +4,8 @@ import { Inbox, Sparkles, Zap } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/common/EmptyState'
 import { Kbd } from '@/components/common/Kbd'
-import { useProjectMap, useRules, useAccounts, useProfile } from '@/features/settings'
+import { useAccounts } from '@/features/accounts'
+import { useProjectMap, useRules, useProfile } from '@/features/settings'
 import { findNextFreeSlot, useBlockActions, useBlocks } from '@/features/calendar'
 import { toast } from 'sonner'
 import type { MailProvider } from '@/lib/supabase/types'
@@ -14,6 +15,7 @@ import { useUi } from '@/lib/ui/store'
 import { cn } from '@/lib/utils'
 import { useSuggestionActions, useSuggestions } from '../hooks/useSuggestions'
 import { SuggestionCard, type Decision } from './SuggestionCard'
+import { SyncMailButton } from './SyncMailButton'
 
 const isTyping = (e: KeyboardEvent) => {
   const el = e.target as HTMLElement | null
@@ -126,6 +128,7 @@ export function InboxView({
               </span>
             </span>
           )}
+          <SyncMailButton className={cn((mobile || compact) && 'ml-auto')} />
         </div>
         {(mobile || compact) && (
           <p className="text-small text-muted-foreground">

@@ -1,13 +1,7 @@
 import { sb, unwrap } from '@/lib/supabase/client'
 import { currentUserId } from '@/lib/supabase/session'
 import type { Tables } from '@/lib/supabase/database.types'
-import type {
-  AutoApproveRule,
-  CalendarSource,
-  EmailAccount,
-  Profile,
-  Project,
-} from '@/lib/supabase/types'
+import type { AutoApproveRule, CalendarSource, Profile, Project } from '@/lib/supabase/types'
 
 /** time de Postgres ('09:00:00') → 'HH:mm' del dominio. */
 export function toProfile(row: Tables<'profiles'>): Profile {
@@ -39,24 +33,36 @@ export async function getProfile(): Promise<Profile> {
 export async function updateProfile(patch: Partial<Profile>): Promise<Profile> {
   const { id: _id, ...rest } = patch
   return toProfile(
-    unwrap<Tables<'profiles'>>(
-      await sb().from('profiles').update(rest).eq('id', uid()).select().single(),
-    ),
+    unwrap<Tables<'profiles'>>(await sb().from('profiles').update(rest).eq('id', uid()).select().single()),
   )
 }
 
 export async function listProjects(): Promise<Project[]> {
-  return unwrap<Project[]>(
-    await sb().from('projects').select('*').is('deleted_at', null).order('sort_key'),
-  )
+  return unwrap<Project[]>(await sb().from('projects').select('*').is('deleted_at', null).order('sort_key'))
 }
 
-export async function listAccounts(): Promise<EmailAccount[]> {
-  return unwrap<EmailAccount[]>(
+export async function createProject(
+  p: Pick<Project, 'id' | 'name' | 'color' | 'sort_key'>,
+): Promise<Project> {
+  return unwrap<Project>(await sb().from('projects').insert(p).select().single())
+}
+
+export async function updateProject(
+  id: string,
+  patch: Partial<Pick<Project, 'name' | 'color'>>,
+): Promise<Project> {
+  return unwrap<Project>(await sb().from('projects').update(patch).eq('id', id).select().single())
+}
+
+/** Borrado lógico (se propaga por Realtime). `restore` lo deshace. */
+export async function deleteProject(id: string, restore = false): Promise<void> {
+  unwrap(
     await sb()
-      .from('email_accounts')
-      .select('id, provider, email_address, status, last_synced_at')
-      .order('created_at'),
+      .from('projects')
+      .update({ deleted_at: restore ? null : new Date().toISOString() })
+      .eq('id', id)
+      .select('id')
+      .single(),
   )
 }
 

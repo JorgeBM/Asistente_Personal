@@ -24,7 +24,12 @@ describe('applyChange (Realtime → caché)', () => {
     const qc = new QueryClient()
     const email = { id: 'm0', subject: 'Original' } as AiSuggestion['email']
     qc.setQueryData<AiSuggestion[]>(qk.suggestions, [{ id: 's1', status: 'pending', email } as AiSuggestion])
-    applyChange(qc, { table: 'ai_suggestions', eventType: 'UPDATE', new: { id: 's1', status: 'dismissed' }, old: {} })
+    applyChange(qc, {
+      table: 'ai_suggestions',
+      eventType: 'UPDATE',
+      new: { id: 's1', status: 'dismissed' },
+      old: {},
+    })
     const s = qc.getQueryData<AiSuggestion[]>(qk.suggestions)?.[0]
     expect(s?.status).toBe('dismissed')
     expect(s?.email).toBe(email)

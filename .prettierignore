@@ -1,3 +1,6 @@
 src/lib/supabase/database.types.ts
 pnpm-lock.yaml
 dist
+android
+src-tauri
+public

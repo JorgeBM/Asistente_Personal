@@ -1,3 +1,4 @@
+import { useOAuthReturn } from '@/features/accounts'
 import { LoginScreen } from '@/features/auth'
 import { useIsMobile } from '@/lib/platform'
 import { backend } from '@/lib/supabase/client'
@@ -11,6 +12,7 @@ function AuthGate() {
   const mobile = useIsMobile()
   const ready = useSession((s) => s.ready)
   const signedIn = useSession((s) => !!s.session)
+  useOAuthReturn()
   if (backend === 'supabase' && !ready) return <div className="bg-background h-full" aria-busy="true" />
   if (backend === 'supabase' && !signedIn) return <LoginScreen />
   return mobile ? <MobileShell /> : <DesktopShell />

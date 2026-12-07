@@ -43,7 +43,7 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho
 
 ---
 
-## Fase 3 — Supabase + Realtime ◐ (pendiente de aprobación)
+## Fase 3 — Supabase + Realtime ☑
 
 **Objetivo:** datos reales sincronizados entre dispositivos.
 
@@ -64,7 +64,7 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho
 
 ---
 
-## Fase 4 — OAuth Gmail / Outlook + IA
+## Fase 4 — OAuth Gmail / Outlook + IA ◐
 
 **Objetivo:** convertir correos en sugerencias de tareas.
 
@@ -78,6 +78,18 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho
 
 **Criterio de salida:** un correo real con una petición genera una sugerencia en la bandeja en < 2 min y se aprueba en 1 clic.
 
+
+**Hecho (pendiente de credenciales para la prueba con correo real):**
+- Calendarios de Google y Microsoft en solo lectura dentro de `mail-sync` (ADR 0007); hay que reconectar las cuentas para conceder el permiso.
+- Edge Functions desplegadas: `oauth-start`, `oauth-callback`, `mail-sync`, `account-disconnect` (`ai-extract-tasks` escrita para reanálisis manual).
+- Refresh tokens en Vault (RPC solo `service_role`); `pg_cron` cada minuto con secreto en Vault; purga diaria.
+- Reserva por cuenta + límite de 20 s; cuerpo del correo solo en memoria; logs sin datos personales; defensa frente a prompt injection.
+- Ajustes: conectar / reconectar / desconectar (revocación en Google), sincronizar ahora, remitentes ignorados. Botón de sincronizar en la Bandeja.
+- Tests: pgTAP (funciones de servidor inaccesibles al cliente) y Vitest de la lógica pura de las Edge Functions. Ver ADR 0003.
+- App web publicada en GitHub Pages (ADR 0005); herramientas de demo solo en modo demo.
+- Modo gratuito (ADR 0004): extractor por reglas cuando no hay `ANTHROPIC_API_KEY` + tarea programada de Claude que revisa cada hora los correos de Gmail con el plan del usuario.
+
+**Falta para cerrar la fase:** crear las apps OAuth y configurar los secretos (`GOOGLE_CLIENT_ID/SECRET`, opcionales `ANTHROPIC_API_KEY`, `MICROSOFT_CLIENT_ID/SECRET`, `APP_ORIGINS`), añadir los conectores Gmail y Supabase a la tarea programada, y verificar el criterio de salida con un correo real.
 ---
 
 ## Fase 5 — Compilación Windows y Android
@@ -101,3 +113,5 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho
 - Telemetría de errores sin datos personales; checklist de lanzamiento.
 
 **Criterio de salida:** instaladores funcionando en Windows 10/11 y Android 10+, sincronizados entre sí.
+
+**Adelantado (ADR 0006):** proyectos Capacitor 8 y Tauri v2, iconos, OAuth por navegador del sistema y workflow `apps.yml` que publica `Asistente.apk` y `Asistente-Instalador.exe` en la release `descargas`. Sin firmar; el resto de la fase sigue pendiente.

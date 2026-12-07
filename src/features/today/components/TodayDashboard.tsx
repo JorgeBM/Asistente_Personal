@@ -4,13 +4,14 @@ import { motion } from 'framer-motion'
 import { ListTodo, CalendarDays, Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { TimeGrid, UnscheduledTray, useCalendarData } from '@/features/calendar'
-import { DemoDataCallout, useProfile } from '@/features/settings'
+import { WelcomeCallout, useProfile } from '@/features/settings'
 import { isDone, tasksForDay, useTasks } from '@/features/tasks'
 import { useSuggestions } from '@/features/ai-inbox'
 import { useIsMobile } from '@/lib/platform'
 import { fmt, formatDuration, fromDateString } from '@/lib/time'
 import { useUi } from '@/lib/ui/store'
 import { cn } from '@/lib/utils'
+import { DailyBriefing } from './DailyBriefing'
 import { CriticalPriorities } from './CriticalPriorities'
 import { TodayView } from './TodayView'
 
@@ -45,7 +46,7 @@ export function TodayDashboard() {
   const { selectedDate, theme, setTheme, setView } = useUi()
   const { data: profile } = useProfile()
   const { data: allTasks, isSuccess: tasksLoaded } = useTasks()
-  const callout = tasksLoaded && <DemoDataCallout hasTasks={(allTasks?.length ?? 0) > 0} />
+  const callout = tasksLoaded && <WelcomeCallout hasTasks={(allTasks?.length ?? 0) > 0} />
   const date = fromDateString(selectedDate)
   const today = isToday(date)
   const s = useDaySummary(selectedDate)
@@ -133,6 +134,7 @@ export function TodayDashboard() {
               intro={
                 <div className="space-y-4 px-2 pb-4">
                   {callout}
+                  {today && <DailyBriefing />}
                   <CriticalPriorities day={selectedDate} mobile />
                 </div>
               }
@@ -153,6 +155,7 @@ export function TodayDashboard() {
       {header}
       <div className="space-y-4 px-6 pb-4">
         {callout}
+        {today && <DailyBriefing />}
         <CriticalPriorities day={selectedDate} mobile={false} />
       </div>
       <div className="border-border grid min-h-0 flex-1 grid-cols-[minmax(300px,400px)_minmax(0,1fr)] border-t">

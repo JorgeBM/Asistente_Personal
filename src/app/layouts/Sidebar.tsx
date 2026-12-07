@@ -32,7 +32,7 @@ export function Sidebar({ hidden }: { hidden: boolean }) {
         <div className="bg-primary text-primary-foreground flex size-7 shrink-0 items-center justify-center rounded-lg">
           <span className="text-small font-bold">A</span>
         </div>
-        {!collapsed && <span className="text-heading flex-1 truncate">Asistente</span>}
+        {!collapsed && <span className="text-heading flex-1 truncate">Tempo</span>}
         {!collapsed && (
           <IconButton label="Contraer barra lateral" kbd="Ctrl [" onClick={ui.toggleSidebar}>
             <PanelLeftClose className="size-4" />

@@ -90,6 +90,65 @@
   color-scheme: dark;
 }
 
+[data-accent='indigo'] {
+  --primary: #4f5bd5;
+}
+.dark[data-accent='indigo'],
+.dark [data-accent='indigo'] {
+  --primary: #7c8cff;
+}
+.accent-swatch {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* ---------- Acento elegido por el usuario (Ajustes → Apariencia). Índigo = valores por defecto ---------- */
+[data-accent='blue'] {
+  --primary: #1f6fd0;
+  --ring: #1f6fd0;
+}
+[data-accent='teal'] {
+  --primary: #0e7c86;
+  --ring: #0e7c86;
+}
+[data-accent='green'] {
+  --primary: #16794c;
+  --ring: #16794c;
+}
+[data-accent='amber'] {
+  --primary: #a8650a;
+  --ring: #a8650a;
+}
+[data-accent='pink'] {
+  --primary: #c2377a;
+  --ring: #c2377a;
+}
+.dark[data-accent='blue'],
+.dark [data-accent='blue'] {
+  --primary: #6ea8ff;
+  --ring: #6ea8ff;
+}
+.dark[data-accent='teal'],
+.dark [data-accent='teal'] {
+  --primary: #4fd1c5;
+  --ring: #4fd1c5;
+}
+.dark[data-accent='green'],
+.dark [data-accent='green'] {
+  --primary: #5fd39a;
+  --ring: #5fd39a;
+}
+.dark[data-accent='amber'],
+.dark [data-accent='amber'] {
+  --primary: #f5b54a;
+  --ring: #f5b54a;
+}
+.dark[data-accent='pink'],
+.dark [data-accent='pink'] {
+  --primary: #f78fb3;
+  --ring: #f78fb3;
+}
+
 @theme inline {
   /* Colores semánticos */
   --color-background: var(--background);

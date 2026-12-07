@@ -203,6 +203,14 @@ export const accounts: EmailAccount[] = [
     email_address: 'jorge@gmail.com',
     status: 'active',
     last_synced_at: iso(),
+    display_name: 'Jorge',
+    last_error: null,
+    scopes: [
+      'openid',
+      'https://www.googleapis.com/auth/gmail.readonly',
+      'https://www.googleapis.com/auth/calendar.readonly',
+    ],
+    ignored_senders: ['*@newsletter.com'],
   },
   {
     id: 'acc-outlook',
@@ -210,6 +218,10 @@ export const accounts: EmailAccount[] = [
     email_address: 'jorge@empresa.com',
     status: 'active',
     last_synced_at: iso(),
+    display_name: 'Jorge',
+    last_error: null,
+    scopes: ['openid', 'Mail.Read'],
+    ignored_senders: [],
   },
 ]
 export const calendarSources: CalendarSource[] = [

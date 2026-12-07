@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils'
 import { goalProgress } from '../model/goals'
 import { useCreateGoal, useGoals, useMilestones, useToggleMilestone } from '../hooks/usePlanning'
 import { GoalCard } from './GoalCard'
+import { PlanWeekButton } from './PlanWeekButton'
 import { LoadHeatmap } from './LoadHeatmap'
 import { WeeklyMilestones } from './WeeklyMilestones'
 
@@ -52,6 +53,7 @@ export function PlanView() {
         )}
       >
         <h1 className="text-title flex-1 first-letter:uppercase">{fmt(month, 'MMMM yyyy')}</h1>
+        <PlanWeekButton />
         <Button variant="ghost" size="icon-sm" aria-label="Mes anterior" onClick={() => step(-1)}>
           <ChevronLeft />
         </Button>
@@ -119,7 +121,7 @@ export function PlanView() {
               Capacidad diaria: {formatDuration(capacity)}. Se cuentan bloques del calendario, eventos
               importados y la estimación de tareas planificadas sin hora.
             </p>
-            <h2 className="pt-2 text-heading">Hitos por semana</h2>
+            <h2 className="text-heading pt-2">Hitos por semana</h2>
             <WeeklyMilestones
               month={month}
               milestones={monthMilestones}
