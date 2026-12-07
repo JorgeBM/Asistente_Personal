@@ -14,3 +14,9 @@ Tempo debe avisar de eventos, tareas con hora y dar un resumen cada mañana, sin
 
 ## Dependencias nuevas
 `@capacitor/local-notifications@8` (fijado a 8 por Capacitor 8), `@tauri-apps/plugin-notification` + `tauri-plugin-notification`.
+
+---
+
+# Compartir hacia Tempo (Android)
+
+Tempo aparece en el menú Compartir de Android para texto y enlaces. Un plugin nativo mínimo (`ShareTargetPlugin`, sin dependencias nuevas) guarda el texto del `ACTION_SEND`; la web lo recoge al arrancar y al volver a primer plano (`lib/platform/share-target.ts`) y crea una tarea para hoy con **Deshacer**. Primera línea → título; el resto o el enlace → notas.

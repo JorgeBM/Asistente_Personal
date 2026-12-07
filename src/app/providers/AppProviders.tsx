@@ -6,6 +6,7 @@ import { AuthProvider } from './AuthProvider'
 import { QueryProvider } from './QueryProvider'
 import { RealtimeSync } from './RealtimeSync'
 import { RemindersSync } from './RemindersSync'
+import { ShareSync } from './ShareSync'
 import { ThemeSync } from './ThemeSync'
 
 function AppToaster() {
@@ -37,6 +38,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
           <ThemeSync />
           <RealtimeSync />
           <RemindersSync />
+          <ShareSync />
           {children}
           <AppToaster />
         </TooltipProvider>
