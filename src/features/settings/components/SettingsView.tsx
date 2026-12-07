@@ -13,6 +13,7 @@ import { CapacitySlider } from './CapacitySlider'
 import { backend } from '@/lib/supabase/client'
 import { DemoSection } from './DemoSection'
 import { PreferencesSection } from './PreferencesSection'
+import { NotificationsSection } from './NotificationsSection'
 import { MailAccountsSection } from './MailAccountsSection'
 import { SettingsRow as Row, SettingsSection as Section } from './SettingsSection'
 
@@ -41,6 +42,7 @@ export function SettingsView() {
         <div className="mx-auto max-w-2xl space-y-8 p-4 md:p-6">
           <AccountSection />
           <PreferencesSection />
+          <NotificationsSection />
 
           <Section title="Apariencia">
             <div className="grid grid-cols-3 gap-2">

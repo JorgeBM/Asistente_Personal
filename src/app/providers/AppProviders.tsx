@@ -5,6 +5,7 @@ import { useUi } from '@/lib/ui/store'
 import { AuthProvider } from './AuthProvider'
 import { QueryProvider } from './QueryProvider'
 import { RealtimeSync } from './RealtimeSync'
+import { RemindersSync } from './RemindersSync'
 import { ThemeSync } from './ThemeSync'
 
 function AppToaster() {
@@ -35,6 +36,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         <TooltipProvider delayDuration={400}>
           <ThemeSync />
           <RealtimeSync />
+          <RemindersSync />
           {children}
           <AppToaster />
         </TooltipProvider>

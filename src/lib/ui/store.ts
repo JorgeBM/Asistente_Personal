@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import { addDays, addMonths, addWeeks } from 'date-fns'
 import { fromDateString, toDateString } from '@/lib/time'
 import type { ThemeMode } from '@/lib/supabase/types'
+import { DEFAULT_REMINDERS, type ReminderSettings } from '@/lib/reminders/reminders'
 
 export type View = 'today' | 'calendar' | 'plan' | 'inbox' | 'settings'
 export type CalendarMode = 'day' | 'week' | 'month'
@@ -29,6 +30,8 @@ interface UiState {
   rightTab: RightTab
   /** Día ('yyyy-MM-dd') en que se cerró el resumen diario por última vez */
   briefingSeenOn: string | null
+  /** Recordatorios: ajuste de este dispositivo (no se sincroniza) */
+  reminders: ReminderSettings
   commandOpen: boolean
   shortcutsOpen: boolean
 
@@ -44,6 +47,7 @@ interface UiState {
   toggleFocus: () => void
   setRightWidth: (w: number) => void
   setRightTab: (t: RightTab) => void
+  setReminders: (r: Partial<ReminderSettings>) => void
   setBriefingSeenOn: (d: string | null) => void
   setCommandOpen: (o: boolean) => void
   setShortcutsOpen: (o: boolean) => void
@@ -63,6 +67,7 @@ export const useUi = create<UiState>()(
       rightWidth: 360,
       rightTab: 'today',
       briefingSeenOn: null,
+      reminders: DEFAULT_REMINDERS,
       commandOpen: false,
       shortcutsOpen: false,
 
@@ -86,6 +91,7 @@ export const useUi = create<UiState>()(
       setRightWidth: (w) => set({ rightWidth: Math.min(RIGHT_MAX, Math.max(RIGHT_MIN, w)) }),
       setRightTab: (rightTab) => set({ rightTab, rightCollapsed: false, focusMode: false }),
       setBriefingSeenOn: (briefingSeenOn) => set({ briefingSeenOn }),
+      setReminders: (r) => set((s) => ({ reminders: { ...s.reminders, ...r } })),
       setCommandOpen: (commandOpen) => set({ commandOpen }),
       setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
     }),
@@ -102,6 +108,7 @@ export const useUi = create<UiState>()(
         rightWidth,
         rightTab,
         briefingSeenOn,
+        reminders,
       }) => ({
         theme,
         accent,
@@ -112,6 +119,7 @@ export const useUi = create<UiState>()(
         rightWidth,
         rightTab,
         briefingSeenOn,
+        reminders,
       }),
     },
   ),
