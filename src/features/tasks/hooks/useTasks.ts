@@ -6,10 +6,21 @@ import { addDays } from 'date-fns'
 import { fromDateString, toDateString } from '@/lib/time'
 import type { Task } from '@/lib/supabase/types'
 import { insertTask, listTasks, updateTask } from '../api/tasks'
-import { newTask, togglePatch } from '../model/task'
+import { isTemplate } from '../model/recurrence'
+import { describeRecurrence, newTask, togglePatch } from '../model/task'
 
+/** Tareas visibles: las plantillas de repetición quedan fuera (ver `useRecurringTemplates`). */
 export function useTasks() {
-  return useQuery({ queryKey: qk.tasks, queryFn: listTasks })
+  return useQuery({ queryKey: qk.tasks, queryFn: listTasks, select: (ts) => ts.filter((t) => !isTemplate(t)) })
+}
+
+/** Plantillas de las series repetidas (tareas con `recurrence_rule`). */
+export function useRecurringTemplates() {
+  return useQuery({
+    queryKey: qk.tasks,
+    queryFn: listTasks,
+    select: (ts) => ts.filter((t) => isTemplate(t) && !t.deleted_at),
+  })
 }
 
 const patchInList = (list: Task[] | undefined, id: string, patch: Partial<Task>) =>
@@ -55,6 +66,15 @@ export function useTaskActions() {
       const day = opts.planned_date ?? null
       const task = newTask({ title, sort_key: keyAtEnd(keysForDay(day)), ...opts })
       create.mutate(task)
+      if (task.recurrence_rule) {
+        toast(`Serie creada · ${describeRecurrence(task.recurrence_rule)}`, {
+          description: 'Cada ocurrencia aparecerá en su día.',
+          action: {
+            label: 'Deshacer',
+            onClick: () => update.mutate({ id: task.id, patch: { deleted_at: new Date().toISOString() } }),
+          },
+        })
+      }
       return task
     },
     moveToDay: (t: Task, day: string | null) =>

@@ -1,5 +1,12 @@
 export * as tasksApi from './api/tasks'
-export { useTasks, useTaskActions, useCreateTask, useUpdateTask } from './hooks/useTasks'
+export {
+  useTasks,
+  useRecurringTemplates,
+  useTaskActions,
+  useCreateTask,
+  useUpdateTask,
+} from './hooks/useTasks'
+export { useRecurrenceGenerator } from './hooks/useRecurrenceGenerator'
 export {
   tasksForDay,
   backlogTasks,
