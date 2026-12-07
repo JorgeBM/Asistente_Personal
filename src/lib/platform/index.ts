@@ -4,6 +4,9 @@ import { useSyncExternalStore } from 'react'
  * Única puerta de entrada a APIs nativas (CLAUDE.md §3, regla 4).
  * Tauri (Windows) y Capacitor (Android) se cargan bajo demanda; en web no se descargan.
  */
+export { isDictationSupported, startDictation } from './speech'
+export type { DictationCallbacks, DictationHandle } from './speech'
+
 export type Platform = 'windows' | 'android' | 'web'
 
 declare global {

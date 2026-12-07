@@ -30,7 +30,9 @@ import { useSuggestions } from '@/features/ai-inbox'
 import { useIsMobile } from '@/lib/platform'
 import { fmt, fromDateString } from '@/lib/time'
 import { useUi, type View } from '@/lib/ui/store'
-import { parseTaskInput } from '../model/parse'
+import { MicButton } from '@/components/common/MicButton'
+import { useVoiceCreate } from '../hooks/useVoiceCreate'
+import { parseTaskInput, scheduleOptions } from '../model/parse'
 
 /** Barra rápida Ctrl+K: crear en lenguaje natural, navegar, buscar y ajustar. */
 export function CommandBar() {
@@ -38,6 +40,7 @@ export function CommandBar() {
   const ui = useUi()
   const [search, setSearch] = useState('')
   const { create } = useTaskActions()
+  const voiceCreate = useVoiceCreate(null)
   const { data: tasks = [] } = useTasks()
   const { pending } = useSuggestions()
 
@@ -70,6 +73,15 @@ export function CommandBar() {
       showCloseButton={false}
       className="border-border-strong bg-surface-raised shadow-popover top-[18%] translate-y-0 sm:max-w-xl"
     >
+      <div className="absolute top-2 right-3 z-10">
+        <MicButton
+          className="size-8"
+          onText={(text, final) => {
+            setSearch(text)
+            if (final && voiceCreate(text)) close()
+          }}
+        />
+      </div>
       <CommandInput
         value={search}
         onValueChange={setSearch}
@@ -173,11 +185,7 @@ export function CommandBar() {
               forceMount
               value={`crear ${search}`}
               onSelect={run(() =>
-                create(parsed.title, {
-                  planned_date: parsed.plannedDate,
-                  estimate_minutes: parsed.estimateMinutes ?? 30,
-                  source: 'command_bar',
-                }),
+                create(parsed.title, { ...scheduleOptions(parsed, null), source: 'command_bar' }),
               )}
             >
               <Plus />
@@ -185,7 +193,8 @@ export function CommandBar() {
                 Crear «{parsed.title}»
                 <span className="text-muted-foreground">
                   {' '}
-                  · {parsed.dayLabel ?? 'Sin fecha'}
+                  · {parsed.dayLabel ?? (parsed.time ? 'Hoy' : 'Sin fecha')}
+                  {parsed.time ? ` · ${parsed.time}` : ''}
                   {parsed.estimateMinutes ? ` · ${parsed.estimateMinutes} min` : ''}
                 </span>
               </span>

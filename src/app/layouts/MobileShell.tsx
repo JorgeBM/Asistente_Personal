@@ -3,7 +3,8 @@ import { motion } from 'framer-motion'
 import { Moon, Plus, Search, Settings, Sun } from 'lucide-react'
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
-import { CommandBar, parseTaskInput } from '@/features/command-bar'
+import { MicButton } from '@/components/common/MicButton'
+import { CommandBar, parseTaskInput, scheduleOptions, useVoiceCreate } from '@/features/command-bar'
 import { useSuggestions } from '@/features/ai-inbox'
 import { useTaskActions } from '@/features/tasks'
 import { hapticTick } from '@/lib/platform'
@@ -98,6 +99,7 @@ export function MobileShell() {
 function QuickCreateSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const ui = useUi()
   const { create } = useTaskActions()
+  const voiceCreate = useVoiceCreate(null)
   const [text, setText] = useState('')
   const parsed = parseTaskInput(text)
   const [day, setDay] = useState<'hoy' | 'mañana' | 'sin'>('hoy')
@@ -109,7 +111,7 @@ function QuickCreateSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
 
   const submit = () => {
     if (!parsed.title) return
-    create(parsed.title, { planned_date: chosen, estimate_minutes: parsed.estimateMinutes ?? 30 })
+    create(parsed.title, scheduleOptions(parsed, chosen))
     hapticTick()
     setText('')
     onOpenChange(false)
@@ -120,17 +122,29 @@ function QuickCreateSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
       <DrawerContent className="border-border-strong bg-surface-raised">
         <DrawerHeader className="text-left">
           <DrawerTitle className="text-title">Nueva tarea</DrawerTitle>
-          <DrawerDescription>Prueba «Llamar a Ana mañana ~15»</DrawerDescription>
+          <DrawerDescription>Escribe o dicta: «Llamar a Ana mañana a las 10, 15 minutos»</DrawerDescription>
         </DrawerHeader>
         <div className="space-y-4 px-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
-          <input
-            autoFocus
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && submit()}
-            placeholder="¿Qué tienes que hacer?"
-            className="border-border-strong bg-background text-body-mobile focus:border-primary h-12 w-full rounded-xl border px-4 outline-none"
-          />
+          <div className="relative">
+            <input
+              autoFocus
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && submit()}
+              placeholder="¿Qué tienes que hacer?"
+              className="border-border-strong bg-background text-body-mobile focus:border-primary h-12 w-full rounded-xl border pr-14 pl-4 outline-none"
+            />
+            <MicButton
+              className="absolute top-0.5 right-1 size-11"
+              onText={(t, final) => {
+                setText(t)
+                if (final && voiceCreate(t, 'voice')) {
+                  setText('')
+                  onOpenChange(false)
+                }
+              }}
+            />
+          </div>
           <div className="flex gap-2">
             {(['hoy', 'mañana', 'sin'] as const).map((d) => (
               <button
