@@ -19,6 +19,7 @@ export function useUpdateTask() {
   return useOptimisticMutation<{ id: string; patch: Partial<Task> }, Task, Task[]>({
     queryKey: qk.tasks,
     mutationFn: ({ id, patch }) => updateTask(id, patch),
+    offlineQueue: true,
     apply: (list, { id, patch }) => patchInList(list, id, patch),
     reconcile: (list, row) => upsertRow(list, row),
   })
@@ -28,6 +29,7 @@ export function useCreateTask() {
   return useOptimisticMutation<Task, Task, Task[]>({
     queryKey: qk.tasks,
     mutationFn: insertTask,
+    offlineQueue: true,
     apply: (list, task) => [...(list ?? []), task],
     reconcile: (list, row) => upsertRow(list, row),
     errorMessage: 'No se pudo crear la tarea',

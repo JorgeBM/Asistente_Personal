@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useSyncStatus } from '@/lib/query/sync'
 import { backend } from '@/lib/supabase/client'
 import { subscribeRowChanges } from '@/lib/supabase/realtime'
+import { startOutbox } from '@/lib/supabase/outbox'
 import { useSession } from '@/lib/supabase/session'
 import { scheduleIncomingSuggestionDemo, subscribe as subscribeMock } from '@/mocks/db'
 import { applyChange } from './apply-change'
@@ -20,9 +21,10 @@ export function RealtimeSync() {
       )
     }
     if (!userId) return
+    const stopOutbox = startOutbox(userId)
     let wasLive = false
     const setRealtime = useSyncStatus.getState().setRealtime
-    return subscribeRowChanges(
+    const stopRealtime = subscribeRowChanges(
       userId,
       (c) => applyChange(qc, c),
       (status) => {
@@ -32,6 +34,10 @@ export function RealtimeSync() {
         if (status === 'live') wasLive = true
       },
     )
+    return () => {
+      stopRealtime()
+      stopOutbox()
+    }
   }, [qc, userId])
 
   return null

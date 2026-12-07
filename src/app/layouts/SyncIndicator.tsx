@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { onlineManager, useIsMutating } from '@tanstack/react-query'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useOutbox } from '@/lib/supabase/outbox'
 import { useSyncStatus } from '@/lib/query/sync'
 import { cn } from '@/lib/utils'
 
@@ -17,7 +18,8 @@ const useOnline = () =>
  */
 export function SyncIndicator({ collapsed }: { collapsed?: boolean }) {
   const online = useOnline()
-  const mutating = useIsMutating()
+  const queued = useOutbox((s) => s.pending)
+  const mutating = useIsMutating() + queued
   const realtime = useSyncStatus((s) => s.realtime)
   const state = !online ? 'offline' : mutating || realtime !== 'live' ? 'pending' : 'synced'
   const label = !online
