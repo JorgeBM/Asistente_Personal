@@ -21,9 +21,16 @@ export function MicButton({ onText, className }: MicButtonProps) {
   })
   useEffect(() => () => handle.current?.stop(), [])
 
-  if (!isDictationSupported()) return null
+  // Siempre visible: si el dispositivo no puede dictar, se explica qué hacer en vez de ocultar el botón
+  const supported = isDictationSupported()
 
   const toggle = async () => {
+    if (!supported) {
+      toast.error('Este dispositivo no permite dictar desde Tempo', {
+        description: 'Usa el micrófono del teclado del móvil o, en Windows, la tecla Windows + H.',
+      })
+      return
+    }
     if (listening) {
       handle.current?.stop()
       return
